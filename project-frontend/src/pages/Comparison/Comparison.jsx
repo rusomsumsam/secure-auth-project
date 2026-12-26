@@ -1,24 +1,183 @@
-import React from 'react';
 import {
     FiShield,
     FiAlertTriangle,
     FiCheckCircle,
     FiXCircle,
-    FiTrendingUp,
-    FiDatabase,
-    FiLock,
-    FiUnlock,
-    FiUserCheck,
-    FiClock,
-    FiServer,
-    FiArrowRight,
     FiBarChart2,
     FiActivity,
-    FiShieldOff
+    FiFileText,
+    FiLayers,
+    FiTarget,
+    FiTrendingUp
 } from 'react-icons/fi';
-import { FaShieldAlt, FaSkull, FaCheck, FaExclamationTriangle } from 'react-icons/fa';
+import { FaShieldAlt, FaSkull } from 'react-icons/fa';
 
 const Comparison = () => {
+    const kpis = [
+        {
+            value: '8',
+            label: 'Integrated Security Layers',
+            note: 'Defined by the IWAPM architecture.'
+        },
+        {
+            value: '9',
+            label: 'Experimental Test Groups',
+            note: 'PS, DB, BF, AR, GR, PR, SS, LI, LG.'
+        },
+        {
+            value: '17/17',
+            label: 'Reported Runtime Verification Passes',
+            note: 'Runtime verification is reported separately from experimental effectiveness.'
+        },
+        {
+            value: '2',
+            label: 'Authentication Configurations',
+            note: 'Baseline and IWAPM-Secured, evaluated under equivalent conditions.'
+        }
+    ];
+
+    const testResults = [
+        {
+            id: 'PS',
+            name: 'Password Storage',
+            outcome: 'No plaintext password exposure in the inspected IWAPM-Secured database record.',
+            metricLabel: 'Plaintext Exposure',
+            metricValue: '0%',
+            sample: '1 inspected record',
+            progress: 0,
+            positive: true
+        },
+        {
+            id: 'DB',
+            name: 'Database and Input Protection',
+            outcome: '10/10 tested malicious or invalid inputs rejected.',
+            metricLabel: 'Rejected Inputs',
+            metricValue: '100%',
+            sample: '10 tested inputs',
+            progress: 100,
+            positive: true
+        },
+        {
+            id: 'BF',
+            name: 'Brute Force',
+            outcome: '5/5 tested post-threshold login attempts blocked.',
+            metricLabel: 'Blocked Attempts',
+            metricValue: '100%',
+            sample: '5 post-threshold attempts',
+            progress: 100,
+            positive: true
+        },
+        {
+            id: 'AR',
+            name: 'Account Availability',
+            outcome: '1/1 legitimate post-expiry login successful.',
+            metricLabel: 'Successful Recovery',
+            metricValue: '100%',
+            sample: '1 post-expiry login',
+            progress: 100,
+            positive: true
+        },
+        {
+            id: 'GR',
+            name: 'Generic Response',
+            outcome: '0/2 evaluated account-enumeration scenarios exposed account existence through response content.',
+            metricLabel: 'Exposed Scenarios',
+            metricValue: '0%',
+            sample: '2 probe scenarios',
+            progress: 0,
+            positive: true
+        },
+        {
+            id: 'PR',
+            name: 'Password Reset',
+            outcome: '0/3 tested invalid or reused reset-token attempts succeeded.',
+            metricLabel: 'Successful Replay Attempts',
+            metricValue: '0%',
+            sample: '3 replay attempts',
+            progress: 0,
+            positive: true
+        },
+        {
+            id: 'SS',
+            name: 'Session Security',
+            outcome: '0/2 tested stale-session reuse attempts succeeded.',
+            metricLabel: 'Successful Reuse Attempts',
+            metricValue: '0%',
+            sample: '2 stale-session attempts',
+            progress: 0,
+            positive: true
+        },
+        {
+            id: 'LI',
+            name: 'Legitimate Input Compatibility',
+            outcome: '5/5 tested legitimate inputs accepted.',
+            metricLabel: 'Accepted Inputs',
+            metricValue: '100%',
+            sample: '5 legitimate inputs',
+            progress: 100,
+            positive: true
+        },
+        {
+            id: 'LG',
+            name: 'Security Logging',
+            outcome: '15 inspected event records across six event types. 0/15 inspected records contained the specified plaintext authentication secrets.',
+            metricLabel: 'Secret Leakage',
+            metricValue: '0%',
+            sample: '15 inspected records, 6 event types',
+            progress: 0,
+            positive: true
+        }
+    ];
+
+    const performanceItems = [
+        {
+            title: 'bcrypt processing cost',
+            note: 'Password hashing and verification introduce deliberate computational cost.'
+        },
+        {
+            title: 'Request-rate evaluation',
+            note: 'Endpoint rate limiters evaluate request volume per configured window.'
+        },
+        {
+            title: 'Progressive authentication delays',
+            note: 'Increasing delays are applied after repeated failed attempts.'
+        },
+        {
+            title: 'Database-state operations',
+            note: 'Failed-attempt counters, restriction timestamps, and token versions are persisted and verified.'
+        },
+        {
+            title: 'Security-event logging overhead',
+            note: 'Authentication lifecycle events are written to the security-event collection.'
+        }
+    ];
+
+    const limitations = [
+        'Controlled synthetic environment.',
+        'Limited trial counts.',
+        'Incomplete baseline functional equivalence.',
+        'No quantitative performance benchmarking.',
+        'No universal security guarantee.'
+    ];
+
+    const evaluationDimensions = [
+        {
+            title: 'Attack Resistance',
+            description: 'Observed behaviour of both configurations under selected controlled attack and misuse scenarios.',
+            icon: <FiAlertTriangle className="text-red-400 text-xl" />
+        },
+        {
+            title: 'Performance Overhead',
+            description: 'Operational cost introduced by the selected authentication-security controls.',
+            icon: <FiActivity className="text-cyan-400 text-xl" />
+        },
+        {
+            title: 'Legitimate-User Availability',
+            description: 'Whether legitimate authentication and recovery access remain available under the evaluated conditions.',
+            icon: <FiShield className="text-blue-400 text-xl" />
+        }
+    ];
+
     return (
         <div className="min-h-screen bg-[#0a0a0f] text-gray-100 selection:bg-cyan-500 selection:text-white">
             {/* Animated Background Grid */}
@@ -35,22 +194,47 @@ const Comparison = () => {
                     <div className="relative text-center max-w-3xl mx-auto">
                         <div className="inline-flex items-center gap-2 bg-cyan-500/10 border border-cyan-500/20 rounded-full px-4 py-1.5 mb-6">
                             <FiBarChart2 className="text-cyan-400 w-4 h-4" />
-                            <span className="text-sm font-medium text-cyan-300">Security Analysis Dashboard</span>
+                            <span className="text-sm font-medium text-cyan-300">IWAPM Experimental Results Dashboard</span>
                         </div>
 
-                        <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-white via-cyan-100 to-blue-400 mb-4">
-                            Security Comparison Dashboard
+                        <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-white via-cyan-100 to-blue-400 mb-4">
+                            Baseline vs IWAPM-Secured: Experimental Results
                         </h1>
 
-                        <p className="text-lg text-gray-400 max-w-2xl mx-auto">
-                            Before Security vs After Security: A comprehensive analysis of authentication security improvements
+                        <p className="text-base sm:text-lg text-gray-400 max-w-2xl mx-auto leading-relaxed">
+                            Controlled Evaluation of Authentication Security, Performance Trade-Offs, and Legitimate-User Availability
                         </p>
                     </div>
                 </div>
 
-                {/* Comparison Panels */}
+                {/* Experimental Overview */}
+                <div className="mb-12">
+                    <div className="text-center mb-8">
+                        <h2 className="text-2xl lg:text-3xl font-bold text-white mb-2">
+                            Experimental Overview
+                        </h2>
+                        <p className="text-gray-400 max-w-2xl mx-auto text-sm">
+                            Runtime verification and experimental effectiveness are reported separately.
+                        </p>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6">
+                        {kpis.map((kpi) => (
+                            <div
+                                key={kpi.label}
+                                className="bg-[#111118] rounded-xl p-6 border border-white/10 hover:border-cyan-500/30 transition-all"
+                            >
+                                <div className="text-3xl font-bold text-cyan-300 mb-1">{kpi.value}</div>
+                                <div className="text-white font-medium text-sm mb-2">{kpi.label}</div>
+                                <p className="text-xs text-gray-400 leading-relaxed">{kpi.note}</p>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+
+                {/* Configuration Comparison Panels */}
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 mb-12">
-                    {/* Left Panel - Insecure */}
+                    {/* Left Panel - Baseline */}
                     <div className="relative group">
                         <div className="absolute -inset-1 bg-gradient-to-r from-red-500/20 to-red-600/20 rounded-2xl blur-xl opacity-50 group-hover:opacity-70 transition-opacity" />
 
@@ -60,100 +244,50 @@ const Comparison = () => {
                                     <FaSkull className="text-red-400 text-xl" />
                                 </div>
                                 <div>
-                                    <h2 className="text-2xl font-bold text-white">🔴 Before Security</h2>
-                                    <span className="text-xs text-red-400 font-medium">Vulnerable System</span>
+                                    <h2 className="text-xl sm:text-2xl font-bold text-white">
+                                        Baseline Authentication Configuration
+                                    </h2>
+                                    <span className="text-xs text-red-400 font-medium">
+                                        Controlled Experimental Baseline
+                                    </span>
                                 </div>
                             </div>
 
-                            <div className="space-y-4">
-                                {/* Password Storage */}
-                                <div className="bg-black/40 rounded-xl p-4 border border-red-500/10">
-                                    <div className="flex items-center justify-between mb-2">
-                                        <span className="text-gray-400 text-sm">Password Storage</span>
-                                        <FiDatabase className="text-red-400 w-4 h-4" />
-                                    </div>
-                                    <div className="flex items-center gap-2">
-                                        <code className="bg-red-500/10 text-red-300 px-3 py-1.5 rounded-lg text-sm font-mono">
-                                            123456
-                                        </code>
-                                        <span className="text-xs text-red-400 bg-red-500/10 px-2 py-0.5 rounded-full">Plain Text</span>
-                                    </div>
+                            <div className="space-y-3">
+                                <div className="bg-black/40 rounded-xl p-4 border border-red-500/10 flex items-start gap-3">
+                                    <FiXCircle className="text-red-400 w-4 h-4 mt-0.5 shrink-0" />
+                                    <span className="text-gray-300 text-sm">Plaintext password storage in the baseline record</span>
                                 </div>
+                                <div className="bg-black/40 rounded-xl p-4 border border-red-500/10 flex items-start gap-3">
+                                    <FiXCircle className="text-red-400 w-4 h-4 mt-0.5 shrink-0" />
+                                    <span className="text-gray-300 text-sm">Limited server-side input validation</span>
+                                </div>
+                                <div className="bg-black/40 rounded-xl p-4 border border-red-500/10 flex items-start gap-3">
+                                    <FiXCircle className="text-red-400 w-4 h-4 mt-0.5 shrink-0" />
+                                    <span className="text-gray-300 text-sm">No throttling or account-lockout mechanism identified</span>
+                                </div>
+                                <div className="bg-black/40 rounded-xl p-4 border border-red-500/10 flex items-start gap-3">
+                                    <FiXCircle className="text-red-400 w-4 h-4 mt-0.5 shrink-0" />
+                                    <span className="text-gray-300 text-sm">No temporary restriction mechanism</span>
+                                </div>
+                                <div className="bg-black/40 rounded-xl p-4 border border-red-500/10 flex items-start gap-3">
+                                    <FiXCircle className="text-red-400 w-4 h-4 mt-0.5 shrink-0" />
+                                    <span className="text-gray-300 text-sm">No structured security-event logging</span>
+                                </div>
+                            </div>
 
-                                {/* Password Type */}
-                                <div className="bg-black/40 rounded-xl p-4 border border-red-500/10">
-                                    <div className="flex items-center justify-between mb-2">
-                                        <span className="text-gray-400 text-sm">Password Type</span>
-                                        <FiUnlock className="text-red-400 w-4 h-4" />
-                                    </div>
-                                    <span className="text-red-300 font-medium">Plain Text</span>
-                                </div>
-
-                                {/* Security Controls */}
-                                <div className="grid grid-cols-2 gap-3">
-                                    <div className="bg-black/40 rounded-xl p-4 border border-red-500/10">
-                                        <div className="flex items-center justify-between mb-1">
-                                            <span className="text-gray-400 text-sm">Validation</span>
-                                            <FiXCircle className="text-red-400 w-4 h-4" />
-                                        </div>
-                                        <span className="text-red-300 font-medium">Limited</span>
-                                    </div>
-                                    <div className="bg-black/40 rounded-xl p-4 border border-red-500/10">
-                                        <div className="flex items-center justify-between mb-1">
-                                            <span className="text-gray-400 text-sm">Rate Limiting</span>
-                                            <FiClock className="text-red-400 w-4 h-4" />
-                                        </div>
-                                        <span className="text-red-300 font-medium">No</span>
-                                    </div>
-                                    <div className="bg-black/40 rounded-xl p-4 border border-red-500/10">
-                                        <div className="flex items-center justify-between mb-1">
-                                            <span className="text-gray-400 text-sm">Account Locking</span>
-                                            <FiLock className="text-red-400 w-4 h-4" />
-                                        </div>
-                                        <span className="text-red-300 font-medium">No</span>
-                                    </div>
-                                    <div className="bg-black/40 rounded-xl p-4 border border-red-500/10">
-                                        <div className="flex items-center justify-between mb-1">
-                                            <span className="text-gray-400 text-sm">Audit Logs</span>
-                                            <FiServer className="text-red-400 w-4 h-4" />
-                                        </div>
-                                        <span className="text-red-300 font-medium">No</span>
-                                    </div>
-                                </div>
-
-                                {/* Security Score */}
-                                <div className="bg-red-500/5 rounded-xl p-4 border border-red-500/20">
-                                    <div className="flex items-center justify-between mb-2">
-                                        <span className="text-gray-400 text-sm">Security Score</span>
-                                        <span className="text-red-400 font-bold text-lg">20/100</span>
-                                    </div>
-                                    <div className="w-full bg-gray-800 rounded-full h-2.5 mb-2">
-                                        <div className="bg-gradient-to-r from-red-500 to-red-600 h-2.5 rounded-full" style={{ width: '20%' }}></div>
-                                    </div>
-                                    <div className="flex items-center justify-between">
-                                        <span className="text-gray-400 text-sm">Risk Level</span>
-                                        <span className="flex items-center gap-1.5 text-red-400 font-medium">
-                                            <FiAlertTriangle className="w-4 h-4" /> High
-                                        </span>
-                                    </div>
-                                </div>
-
-                                {/* Status */}
-                                <div className="bg-red-500/10 rounded-xl p-4 border border-red-500/30">
-                                    <div className="flex items-center justify-between">
-                                        <span className="text-gray-400 text-sm">Status</span>
-                                        <span className="flex items-center gap-1.5 text-red-400 font-medium">
-                                            <FiShieldOff className="w-4 h-4" /> Vulnerable
-                                        </span>
-                                    </div>
-                                </div>
+                            <div className="mt-6 bg-red-500/5 rounded-xl p-4 border border-red-500/20 flex items-center justify-between">
+                                <span className="text-gray-400 text-sm">Configuration Role</span>
+                                <span className="inline-block text-xs font-medium text-gray-300 bg-white/5 border border-white/10 rounded-full px-2.5 py-0.5">
+                                    Controlled Baseline
+                                </span>
                             </div>
                         </div>
                     </div>
 
-                    {/* Right Panel - Secure */}
+                    {/* Right Panel - IWAPM-Secured */}
                     <div className="relative group">
-                        <div className="absolute -inset-1 bg-gradient-to-r from-cyan-500/20 to-green-500/20 rounded-2xl blur-xl opacity-50 group-hover:opacity-70 transition-opacity" />
+                        <div className="absolute -inset-1 bg-gradient-to-r from-cyan-500/20 to-blue-500/20 rounded-2xl blur-xl opacity-50 group-hover:opacity-70 transition-opacity" />
 
                         <div className="relative bg-[#111118] rounded-2xl p-6 lg:p-8 border border-cyan-500/30 h-full">
                             <div className="flex items-center gap-3 mb-6">
@@ -161,305 +295,289 @@ const Comparison = () => {
                                     <FaShieldAlt className="text-cyan-400 text-xl" />
                                 </div>
                                 <div>
-                                    <h2 className="text-2xl font-bold text-white">🟢 After Security</h2>
-                                    <span className="text-xs text-cyan-400 font-medium">Protected System</span>
+                                    <h2 className="text-xl sm:text-2xl font-bold text-white">
+                                        IWAPM-Secured Authentication Configuration
+                                    </h2>
+                                    <span className="text-xs text-cyan-400 font-medium">
+                                        Protected Experimental Configuration
+                                    </span>
                                 </div>
                             </div>
 
-                            <div className="space-y-4">
-                                {/* Password Storage */}
+                            <div className="space-y-3">
                                 <div className="bg-black/40 rounded-xl p-4 border border-cyan-500/10">
-                                    <div className="flex items-center justify-between mb-2">
-                                        <span className="text-gray-400 text-sm">Password Storage</span>
-                                        <FiDatabase className="text-cyan-400 w-4 h-4" />
-                                    </div>
-                                    <div className="flex items-center gap-2">
-                                        <code className="bg-cyan-500/10 text-cyan-300 px-3 py-1.5 rounded-lg text-sm font-mono">
-                                            $2b$12$...
-                                        </code>
-                                        <span className="text-xs text-cyan-400 bg-cyan-500/10 px-2 py-0.5 rounded-full">Bcrypt Hash</span>
-                                    </div>
-                                </div>
-
-                                {/* Password Type */}
-                                <div className="bg-black/40 rounded-xl p-4 border border-cyan-500/10">
-                                    <div className="flex items-center justify-between mb-2">
-                                        <span className="text-gray-400 text-sm">Password Type</span>
-                                        <FiLock className="text-cyan-400 w-4 h-4" />
-                                    </div>
-                                    <span className="text-cyan-300 font-medium">Bcrypt Hash</span>
-                                </div>
-
-                                {/* Security Controls */}
-                                <div className="grid grid-cols-2 gap-3">
-                                    <div className="bg-black/40 rounded-xl p-4 border border-cyan-500/10">
-                                        <div className="flex items-center justify-between mb-1">
-                                            <span className="text-gray-400 text-sm">Validation</span>
-                                            <FiCheckCircle className="text-cyan-400 w-4 h-4" />
-                                        </div>
-                                        <span className="text-cyan-300 font-medium">Basic Validation</span>
-                                    </div>
-                                    <div className="bg-black/40 rounded-xl p-4 border border-cyan-500/10">
-                                        <div className="flex items-center justify-between mb-1">
-                                            <span className="text-gray-400 text-sm">Rate Limiting</span>
-                                            <FiClock className="text-gray-500 w-4 h-4" />
-                                        </div>
-                                        <span className="text-gray-500 font-medium">Not Implemented</span>
-                                    </div>
-                                    <div className="bg-black/40 rounded-xl p-4 border border-cyan-500/10">
-                                        <div className="flex items-center justify-between mb-1">
-                                            <span className="text-gray-400 text-sm">Account Locking</span>
-                                            <FiLock className="text-green-400 w-4 h-4" />
-                                        </div>
-                                        <span className="text-green-300 font-medium">Enabled</span>
-                                    </div>
-                                    <div className="bg-black/40 rounded-xl p-4 border border-cyan-500/10">
-                                        <div className="flex items-center justify-between mb-1">
-                                            <span className="text-gray-400 text-sm">Audit Logs</span>
-                                            <FiServer className="text-green-400 w-4 h-4" />
-                                        </div>
-                                        <span className="text-green-300 font-medium">Basic Tracking</span>
-                                    </div>
-                                </div>
-
-                                {/* Security Score */}
-                                <div className="bg-cyan-500/5 rounded-xl p-4 border border-cyan-500/20">
-                                    <div className="flex items-center justify-between mb-2">
-                                        <span className="text-gray-400 text-sm">Security Score</span>
-                                        <span className="text-cyan-400 font-bold text-lg">90/100</span>
-                                    </div>
-                                    <div className="w-full bg-gray-800 rounded-full h-2.5 mb-2">
-                                        <div className="bg-gradient-to-r from-cyan-500 to-green-500 h-2.5 rounded-full" style={{ width: '90%' }}></div>
-                                    </div>
-                                    <div className="flex items-center justify-between">
-                                        <span className="text-gray-400 text-sm">Risk Level</span>
-                                        <span className="flex items-center gap-1.5 text-green-400 font-medium">
-                                            <FiCheckCircle className="w-4 h-4" /> Low
+                                    <div className="flex items-start justify-between gap-3">
+                                        <span className="text-gray-300 text-sm">bcrypt password hashing (cost 12)</span>
+                                        <span className="inline-block text-xs font-medium text-cyan-300 bg-cyan-500/10 border border-cyan-500/20 rounded-full px-2.5 py-0.5 whitespace-nowrap">
+                                            Implemented
                                         </span>
                                     </div>
                                 </div>
-
-                                {/* Status */}
-                                <div className="bg-cyan-500/10 rounded-xl p-4 border border-cyan-500/30">
-                                    <div className="flex items-center justify-between">
-                                        <span className="text-gray-400 text-sm">Status</span>
-                                        <span className="flex items-center gap-1.5 text-cyan-400 font-medium">
-                                            <FiShield className="w-4 h-4" /> Protected
+                                <div className="bg-black/40 rounded-xl p-4 border border-cyan-500/10">
+                                    <div className="flex items-start justify-between gap-3">
+                                        <span className="text-gray-300 text-sm">HTTP-only JWT authentication</span>
+                                        <span className="inline-block text-xs font-medium text-cyan-300 bg-cyan-500/10 border border-cyan-500/20 rounded-full px-2.5 py-0.5 whitespace-nowrap">
+                                            Implemented
                                         </span>
                                     </div>
                                 </div>
+                                <div className="bg-black/40 rounded-xl p-4 border border-cyan-500/10">
+                                    <div className="flex items-start justify-between gap-3">
+                                        <span className="text-gray-300 text-sm">Request-rate limiting</span>
+                                        <span className="inline-block text-xs font-medium text-cyan-300 bg-cyan-500/10 border border-cyan-500/20 rounded-full px-2.5 py-0.5 whitespace-nowrap">
+                                            Implemented
+                                        </span>
+                                    </div>
+                                </div>
+                                <div className="bg-black/40 rounded-xl p-4 border border-cyan-500/10">
+                                    <div className="flex items-start justify-between gap-3">
+                                        <span className="text-gray-300 text-sm">Failed-attempt tracking and temporary restriction</span>
+                                        <span className="inline-block text-xs font-medium text-cyan-300 bg-cyan-500/10 border border-cyan-500/20 rounded-full px-2.5 py-0.5 whitespace-nowrap">
+                                            Implemented
+                                        </span>
+                                    </div>
+                                </div>
+                                <div className="bg-black/40 rounded-xl p-4 border border-cyan-500/10">
+                                    <div className="flex items-start justify-between gap-3">
+                                        <span className="text-gray-300 text-sm">Eight-layer IWAPM</span>
+                                        <span className="inline-block text-xs font-medium text-cyan-300 bg-cyan-500/10 border border-cyan-500/20 rounded-full px-2.5 py-0.5 whitespace-nowrap">
+                                            Implemented
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="mt-6 bg-cyan-500/5 rounded-xl p-4 border border-cyan-500/20 flex items-center justify-between">
+                                <span className="text-gray-400 text-sm">Configuration Role</span>
+                                <span className="inline-block text-xs font-medium text-cyan-300 bg-cyan-500/10 border border-cyan-500/20 rounded-full px-2.5 py-0.5">
+                                    Protected Configuration
+                                </span>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                {/* Security Improvements Section */}
+                {/* Experimental Results */}
                 <div className="mb-12">
                     <div className="text-center mb-8">
                         <h2 className="text-2xl lg:text-3xl font-bold text-white mb-2">
-                            Security Improvements Overview
+                            Experimental Results by Test Group
                         </h2>
-                        <p className="text-gray-400 max-w-2xl mx-auto">
-                            Key security enhancements implemented to protect user authentication
+                        <p className="text-gray-400 max-w-2xl mx-auto text-sm">
+                            Evidence-based outcomes for the nine evaluated test groups. Every metric is reported with its trial count or inspection sample.
+                        </p>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-6">
+                        {testResults.map((group) => (
+                            <div
+                                key={group.id}
+                                className="bg-[#111118] rounded-xl p-6 border border-cyan-500/10 hover:border-cyan-500/30 transition-all hover:shadow-lg hover:shadow-cyan-500/10"
+                            >
+                                <div className="flex items-start gap-3 mb-4">
+                                    <div className="w-12 h-12 rounded-lg bg-cyan-500/10 flex items-center justify-center shrink-0">
+                                        <span className="text-cyan-300 font-bold text-sm tracking-wide">
+                                            {group.id}
+                                        </span>
+                                    </div>
+                                    <div className="flex-1">
+                                        <h4 className="text-white font-medium mb-1">
+                                            {group.name}
+                                        </h4>
+                                        <span className="inline-block text-xs font-medium text-gray-300 bg-white/5 border border-white/10 rounded-full px-2.5 py-0.5">
+                                            {group.sample}
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <p className="text-sm text-gray-400 leading-relaxed mb-4">
+                                    {group.outcome}
+                                </p>
+
+                                <div className="mb-1 flex items-center justify-between text-xs">
+                                    <span className="text-gray-400">{group.metricLabel}</span>
+                                    <span className="text-cyan-300 font-medium">{group.metricValue}</span>
+                                </div>
+                                <div className="w-full h-2 rounded-full bg-white/5 overflow-hidden">
+                                    <div
+                                        className={`h-full rounded-full ${group.positive ? 'bg-gradient-to-r from-cyan-400 to-blue-500' : 'bg-gradient-to-r from-red-400 to-red-500'}`}
+                                        style={{ width: `${group.progress}%` }}
+                                    />
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+
+                {/* Visual Results */}
+                <div className="mb-12 max-w-4xl mx-auto">
+                    <div className="bg-[#111818] rounded-2xl p-6 lg:p-8 border border-white/10">
+                        <div className="flex items-center gap-3 mb-6">
+                            <FiLayers className="text-cyan-400 w-5 h-5" />
+                            <h3 className="text-lg font-semibold text-white">
+                                Visual Results Summary
+                            </h3>
+                        </div>
+
+                        <div className="space-y-4">
+                            <div>
+                                <div className="flex items-center justify-between text-sm mb-1">
+                                    <span className="text-gray-300">Rejected Inputs</span>
+                                    <span className="text-cyan-300">10/10</span>
+                                </div>
+                                <div className="w-full h-2 rounded-full bg-white/5 overflow-hidden">
+                                    <div className="h-full rounded-full bg-gradient-to-r from-cyan-400 to-blue-500" style={{ width: '100%' }} />
+                                </div>
+                            </div>
+
+                            <div>
+                                <div className="flex items-center justify-between text-sm mb-1">
+                                    <span className="text-gray-300">Blocked Attempts</span>
+                                    <span className="text-cyan-300">5/5</span>
+                                </div>
+                                <div className="w-full h-2 rounded-full bg-white/5 overflow-hidden">
+                                    <div className="h-full rounded-full bg-gradient-to-r from-cyan-400 to-blue-500" style={{ width: '100%' }} />
+                                </div>
+                            </div>
+
+                            <div>
+                                <div className="flex items-center justify-between text-sm mb-1">
+                                    <span className="text-gray-300">Successful Recovery</span>
+                                    <span className="text-cyan-300">1/1</span>
+                                </div>
+                                <div className="w-full h-2 rounded-full bg-white/5 overflow-hidden">
+                                    <div className="h-full rounded-full bg-gradient-to-r from-cyan-400 to-blue-500" style={{ width: '100%' }} />
+                                </div>
+                            </div>
+
+                            <div>
+                                <div className="flex items-center justify-between text-sm mb-1">
+                                    <span className="text-gray-300">Successful Replay Attempts</span>
+                                    <span className="text-cyan-300">0/5</span>
+                                </div>
+                                <div className="w-full h-2 rounded-full bg-white/5 overflow-hidden">
+                                    <div className="h-full rounded-full bg-gradient-to-r from-cyan-400 to-blue-500" style={{ width: '0%' }} />
+                                </div>
+                            </div>
+                        </div>
+
+                        <p className="text-xs text-gray-400 leading-relaxed mt-6">
+                            A 0% successful attack rate is a positive security outcome and is not treated as a failed result.
+                        </p>
+                    </div>
+                </div>
+
+                {/* Performance Overhead */}
+                <div className="mb-12 max-w-4xl mx-auto">
+                    <div className="bg-[#111118] rounded-2xl p-6 lg:p-8 border border-white/10">
+                        <div className="flex items-center gap-3 mb-6">
+                            <FiActivity className="text-cyan-400 w-5 h-5" />
+                            <h3 className="text-lg font-semibold text-white">
+                                Performance Overhead (Qualitative)
+                            </h3>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            {performanceItems.map((item) => (
+                                <div
+                                    key={item.title}
+                                    className="bg-black/40 rounded-xl p-4 border border-white/10"
+                                >
+                                    <div className="text-white font-medium text-sm mb-1">{item.title}</div>
+                                    <p className="text-xs text-gray-400 leading-relaxed">{item.note}</p>
+                                </div>
+                            ))}
+                        </div>
+
+                        <p className="text-xs text-amber-300/90 mt-6">
+                            Quantitative runtime overhead was not measured in the reported experiments.
+                        </p>
+                    </div>
+                </div>
+
+                {/* Research Limitations */}
+                <div className="mb-12 max-w-4xl mx-auto">
+                    <div className="bg-[#111118] rounded-2xl p-6 lg:p-8 border border-white/10">
+                        <div className="flex items-center gap-3 mb-6">
+                            <FiFileText className="text-cyan-400 w-5 h-5" />
+                            <h3 className="text-lg font-semibold text-white">
+                                Research Limitations
+                            </h3>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3">
+                            {limitations.map((limitation) => (
+                                <div
+                                    key={limitation}
+                                    className="flex items-start gap-2 border-b border-white/5 pb-3"
+                                >
+                                    <FiAlertTriangle className="text-amber-300 w-4 h-4 mt-0.5 shrink-0" />
+                                    <span className="text-gray-300 text-sm">{limitation}</span>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+
+                {/* Primary Comparative Evaluation Dimensions */}
+                <div className="mb-12">
+                    <div className="text-center mb-8">
+                        <h2 className="text-2xl lg:text-3xl font-bold text-white mb-2">
+                            Primary Comparative Evaluation Dimensions
+                        </h2>
+                        <p className="text-gray-400 max-w-2xl mx-auto text-sm">
+                            The three research dimensions used to evaluate both configurations.
                         </p>
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4 lg:gap-6">
-                        {/* Improvement 1 */}
-                        <div className="bg-[#111118] rounded-xl p-6 border border-gray-700/30 hover:border-cyan-500/30 transition-all">
-                            <div className="flex items-center gap-3 mb-4">
-                                <div className="w-10 h-10 rounded-lg bg-red-500/10 flex items-center justify-center">
-                                    <FiDatabase className="text-red-400 text-xl" />
+                        {evaluationDimensions.map((dim) => (
+                            <div
+                                key={dim.title}
+                                className="bg-[#111118] rounded-xl p-6 border border-white/10 hover:border-cyan-500/30 transition-all"
+                            >
+                                <div className="w-10 h-10 rounded-lg bg-white/5 flex items-center justify-center mb-4">
+                                    {dim.icon}
                                 </div>
-                                <div className="flex-1">
-                                    <span className="text-sm text-gray-400">Before</span>
-                                    <p className="text-white font-medium">Plain Text Password</p>
-                                </div>
-                            </div>
-                            <div className="flex justify-center py-2">
-                                <FiArrowRight className="text-cyan-400 w-6 h-6" />
-                            </div>
-                            <div className="flex items-center gap-3">
-                                <div className="w-10 h-10 rounded-lg bg-cyan-500/10 flex items-center justify-center">
-                                    <FiLock className="text-cyan-400 text-xl" />
-                                </div>
-                                <div className="flex-1">
-                                    <span className="text-sm text-gray-400">After</span>
-                                    <p className="text-white font-medium">Bcrypt Hashing</p>
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* Improvement 2 */}
-                        <div className="bg-[#111118] rounded-xl p-6 border border-gray-700/30 hover:border-cyan-500/30 transition-all">
-                            <div className="flex items-center gap-3 mb-4">
-                                <div className="w-10 h-10 rounded-lg bg-red-500/10 flex items-center justify-center">
-                                    <FiUnlock className="text-red-400 text-xl" />
-                                </div>
-                                <div className="flex-1">
-                                    <span className="text-sm text-gray-400">Before</span>
-                                    <p className="text-white font-medium">Unprotected Login</p>
-                                </div>
-                            </div>
-                            <div className="flex justify-center py-2">
-                                <FiArrowRight className="text-cyan-400 w-6 h-6" />
-                            </div>
-                            <div className="flex items-center gap-3">
-                                <div className="w-10 h-10 rounded-lg bg-cyan-500/10 flex items-center justify-center">
-                                    <FiShield className="text-cyan-400 text-xl" />
-                                </div>
-                                <div className="flex-1">
-                                    <span className="text-sm text-gray-400">After</span>
-                                    <p className="text-white font-medium">Protected Authentication</p>
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* Improvement 3 */}
-                        <div className="bg-[#111118] rounded-xl p-6 border border-gray-700/30 hover:border-cyan-500/30 transition-all">
-                            <div className="flex items-center gap-3 mb-4">
-                                <div className="w-10 h-10 rounded-lg bg-red-500/10 flex items-center justify-center">
-                                    <FiAlertTriangle className="text-red-400 text-xl" />
-                                </div>
-                                <div className="flex-1">
-                                    <span className="text-sm text-gray-400">Before</span>
-                                    <p className="text-white font-medium">No Security Controls</p>
-                                </div>
-                            </div>
-                            <div className="flex justify-center py-2">
-                                <FiArrowRight className="text-cyan-400 w-6 h-6" />
-                            </div>
-                            <div className="flex items-center gap-3">
-                                <div className="w-10 h-10 rounded-lg bg-cyan-500/10 flex items-center justify-center">
-                                    <FiCheckCircle className="text-cyan-400 text-xl" />
-                                </div>
-                                <div className="flex-1">
-                                    <span className="text-sm text-gray-400">After</span>
-                                    <p className="text-white font-medium">Security Controls Enabled</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* Detailed Implemented Features */}
-                    <div className="mt-8">
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div className="bg-[#111118] rounded-xl p-6 border border-cyan-500/20">
-                                <h4 className="text-white font-semibold mb-4 flex items-center gap-2">
-                                    <FiCheckCircle className="text-cyan-400" /> Implemented Security Features
+                                <h4 className="text-white font-semibold mb-2">
+                                    {dim.title}
                                 </h4>
-                                <ul className="space-y-3">
-                                    <li className="flex items-start gap-3 text-sm">
-                                        <FiCheckCircle className="text-green-400 w-4 h-4 mt-0.5 shrink-0" />
-                                        <span className="text-gray-300">Bcrypt Password Hashing</span>
-                                    </li>
-                                    <li className="flex items-start gap-3 text-sm">
-                                        <FiCheckCircle className="text-green-400 w-4 h-4 mt-0.5 shrink-0" />
-                                        <span className="text-gray-300">Secure Password Verification</span>
-                                    </li>
-                                    <li className="flex items-start gap-3 text-sm">
-                                        <FiCheckCircle className="text-green-400 w-4 h-4 mt-0.5 shrink-0" />
-                                        <span className="text-gray-300">Failed Login Attempt Tracking</span>
-                                    </li>
-                                    <li className="flex items-start gap-3 text-sm">
-                                        <FiCheckCircle className="text-green-400 w-4 h-4 mt-0.5 shrink-0" />
-                                        <span className="text-gray-300">Automatic Account Locking (5 Failed Attempts)</span>
-                                    </li>
-                                    <li className="flex items-start gap-3 text-sm">
-                                        <FiCheckCircle className="text-green-400 w-4 h-4 mt-0.5 shrink-0" />
-                                        <span className="text-gray-300">User Role Support</span>
-                                    </li>
-                                    <li className="flex items-start gap-3 text-sm">
-                                        <FiCheckCircle className="text-green-400 w-4 h-4 mt-0.5 shrink-0" />
-                                        <span className="text-gray-300">Last Login Tracking</span>
-                                    </li>
-                                </ul>
+                                <p className="text-sm text-gray-400 leading-relaxed">
+                                    {dim.description}
+                                </p>
                             </div>
-                            <div className="bg-[#111118] rounded-xl p-6 border border-gray-700/30">
-                                <h4 className="text-white font-semibold mb-4 flex items-center gap-2">
-                                    <FiXCircle className="text-red-400" /> Missing Features (Planned)
-                                </h4>
-                                <ul className="space-y-3">
-                                    <li className="flex items-start gap-3 text-sm">
-                                        <FiXCircle className="text-gray-500 w-4 h-4 mt-0.5 shrink-0" />
-                                        <span className="text-gray-500">Rate Limiting</span>
-                                    </li>
-                                    <li className="flex items-start gap-3 text-sm">
-                                        <FiXCircle className="text-gray-500 w-4 h-4 mt-0.5 shrink-0" />
-                                        <span className="text-gray-500">JWT Authentication</span>
-                                    </li>
-                                    <li className="flex items-start gap-3 text-sm">
-                                        <FiXCircle className="text-gray-500 w-4 h-4 mt-0.5 shrink-0" />
-                                        <span className="text-gray-500">Full Audit Logging</span>
-                                    </li>
-                                </ul>
-                            </div>
-                        </div>
+                        ))}
                     </div>
                 </div>
 
-                {/* Summary Metrics */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-12">
-                    <div className="bg-[#111118] rounded-xl p-4 border border-gray-700/30">
-                        <div className="flex items-center gap-2 text-gray-400 text-sm mb-1">
-                            <FiBarChart2 className="w-4 h-4" />
-                            <span>Security Improvement</span>
-                        </div>
-                        <div className="text-2xl font-bold text-cyan-400">+70</div>
-                        <div className="text-xs text-gray-500">Score increase</div>
-                    </div>
-
-                    <div className="bg-[#111118] rounded-xl p-4 border border-gray-700/30">
-                        <div className="flex items-center gap-2 text-gray-400 text-sm mb-1">
-                            <FiShield className="w-4 h-4" />
-                            <span>Vulnerabilities Fixed</span>
-                        </div>
-                        <div className="text-2xl font-bold text-green-400">6</div>
-                        <div className="text-xs text-gray-500">Critical issues resolved</div>
-                    </div>
-
-                    <div className="bg-[#111118] rounded-xl p-4 border border-gray-700/30">
-                        <div className="flex items-center gap-2 text-gray-400 text-sm mb-1">
-                            <FiTrendingUp className="w-4 h-4" />
-                            <span>Protection Level</span>
-                        </div>
-                        <div className="text-2xl font-bold text-cyan-400">Enhanced</div>
-                        <div className="text-xs text-gray-500">Multi-layer defense</div>
-                    </div>
-
-                    <div className="bg-[#111118] rounded-xl p-4 border border-gray-700/30">
-                        <div className="flex items-center gap-2 text-gray-400 text-sm mb-1">
-                            <FiActivity className="w-4 h-4" />
-                            <span>Security Status</span>
-                        </div>
-                        <div className="text-2xl font-bold text-green-400">Active</div>
-                        <div className="text-xs text-gray-500">Continuous monitoring</div>
-                    </div>
-                </div>
-
-                {/* Conclusion */}
+                {/* Bottom Conclusion Section */}
                 <div className="bg-gradient-to-r from-cyan-500/10 to-blue-500/10 backdrop-blur-sm rounded-2xl p-8 border border-cyan-500/20 max-w-3xl mx-auto text-center">
-                    <FaCheck className="w-8 h-8 text-cyan-400 mx-auto mb-4" />
-                    <h3 className="text-xl font-bold text-white mb-2">
-                        Comprehensive Security Transformation
+                    <FiShield className="w-8 h-8 text-cyan-400 mx-auto mb-4" />
+                    <h3 className="text-xl font-bold text-white mb-3">
+                        Evidence-Based Comparative Conclusion
                     </h3>
-                    <p className="text-gray-400 text-sm mb-4">
-                        The comparison demonstrates a significant security improvement through the implementation of
-                        <span className="text-cyan-400 font-semibold"> BCrypt password hashing</span>,
-                        <span className="text-green-400 font-semibold"> login attempt tracking</span>,
-                        <span className="text-cyan-400 font-semibold"> account locking after 5 failed attempts</span>,
-                        <span className="text-green-400 font-semibold"> role-based user structure</span>, and
-                        <span className="text-cyan-400 font-semibold"> last login tracking</span>.
+                    <p className="text-gray-400 text-sm mb-6 leading-relaxed">
+                        Across the nine test groups, the IWAPM-Secured configuration demonstrated
+                        stronger resistance across the evaluated security dimensions while preserving
+                        the evaluated legitimate-user workflows. These results are reported within
+                        the scope of the controlled experimental environment and its limited trial counts.
                     </p>
-                    <div className="flex items-center justify-center gap-6 text-xs text-gray-500">
-                        <span className="flex items-center gap-1.5 text-red-400">
-                            <FiXCircle className="w-3 h-3" /> Before: 20/100
+                    <div className="flex flex-wrap items-center justify-center gap-3">
+                        <span className="inline-flex items-center gap-2 text-xs font-medium text-cyan-300 bg-cyan-500/10 border border-cyan-500/20 rounded-full px-3 py-1">
+                            <FiLayers className="w-3 h-3" />
+                            Equivalent Conditions
                         </span>
-                        <span className="flex items-center gap-1.5 text-green-400">
-                            <FiCheckCircle className="w-3 h-3" /> After: 90/100
+                        <span className="inline-flex items-center gap-2 text-xs font-medium text-cyan-300 bg-cyan-500/10 border border-cyan-500/20 rounded-full px-3 py-1">
+                            <FiTarget className="w-3 h-3" />
+                            Bounded Claims
                         </span>
-                        <span className="flex items-center gap-1.5 text-cyan-400">
-                            <FiTrendingUp className="w-3 h-3" /> +70% Improvement
+                        <span className="inline-flex items-center gap-2 text-xs font-medium text-cyan-300 bg-cyan-500/10 border border-cyan-500/20 rounded-full px-3 py-1">
+                            <FiTrendingUp className="w-3 h-3" />
+                            Measured Evidence
+                        </span>
+                        <span className="inline-flex items-center gap-2 text-xs font-medium text-cyan-300 bg-cyan-500/10 border border-cyan-500/20 rounded-full px-3 py-1">
+                            <FiCheckCircle className="w-3 h-3" />
+                            Evidence-Based Conclusions
                         </span>
                     </div>
                 </div>

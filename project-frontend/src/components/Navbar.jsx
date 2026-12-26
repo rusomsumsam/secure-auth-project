@@ -20,28 +20,28 @@ const Navbar = () => {
     const navItems = [
         { name: "Home", path: "/" },
         {
-            name: "Insecure",
+            name: "Baseline",
             path: "/insecure",
             color: "red",
             subItems: [
-                { name: "Insecure Home", path: "/insecure" },
+                { name: "Baseline Overview", path: "/insecure" },
                 { name: "Register", path: "/insecure/register" },
                 { name: "Login", path: "/insecure/login" },
             ],
         },
         {
-            name: "Secure",
+            name: "IWAPM-Secured",
             path: "/secure",
             color: "cyan",
             subItems: [
-                { name: "Secure Home", path: "/secure" },
+                { name: "IWAPM Overview", path: "/secure" },
                 { name: "Register", path: "/secure/register" },
                 { name: "Login", path: "/secure/login" },
                 { name: "Profile", path: "/secure/profile" },
                 { name: "Dashboard", path: "/secure/dashboard" },
             ],
         },
-        { name: "Comparison", path: "/comparison", color: "blue" },
+        { name: "Experiment", path: "/comparison", color: "blue" },
     ];
 
     // Determine if a route is active
@@ -112,12 +112,6 @@ const Navbar = () => {
         };
     }, [desktopDropdown]);
 
-    // Close dropdowns when route changes
-    useEffect(() => {
-        setDesktopDropdown(null);
-        setMobileAccordion(null);
-    }, [location.pathname]);
-
     // Toggle desktop dropdown
     const toggleDesktopDropdown = (name) => {
         setDesktopDropdown((prev) => (prev === name ? null : name));
@@ -128,9 +122,10 @@ const Navbar = () => {
         setMobileAccordion((prev) => (prev === name ? null : name));
     };
 
-    // Close mobile drawer when a link is clicked
+    // Close mobile drawer (and mobile accordion) when a link is clicked
     const handleMobileLinkClick = () => {
         setIsOpen(false);
+        setMobileAccordion(null);
     };
 
     return (
@@ -146,15 +141,15 @@ const Navbar = () => {
                         className="flex items-center gap-2 text-white font-bold text-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a0a0f] rounded-lg"
                     >
                         <FiShield className="text-cyan-400 shrink-0" />
-                        <span className="hidden sm:inline">Secure Auth Project</span>
-                        <span className="sm:hidden">SecureAuth</span>
+                        <span className="hidden sm:inline">IWAPM Research</span>
+                        <span className="sm:hidden">IWAPM</span>
                     </NavLink>
 
                     {/* Desktop Menu */}
                     <div className="hidden md:flex items-center gap-6">
                         {navItems.map((item) => {
                             if (!item.subItems) {
-                                // Regular link (Home, Comparison)
+                                // Regular link (Home, Experiment)
                                 const colorClasses = item.color === "blue"
                                     ? {
                                         active: "text-blue-400 font-semibold bg-blue-500/10",
@@ -183,7 +178,7 @@ const Navbar = () => {
                                 );
                             }
 
-                            // Dropdown item (Insecure, Secure)
+                            // Dropdown item (Baseline, IWAPM-Secured)
                             const isActive = isSectionActive(item);
                             const colorMap = {
                                 red: {
@@ -231,29 +226,26 @@ const Navbar = () => {
                                     {desktopDropdown === item.name && (
                                         <div
                                             id={`${item.name}-dropdown`}
-                                            className={`absolute top-full left-0 mt-2 w-48 bg-[#111118] border ${colors.border} rounded-lg shadow-xl overflow-hidden z-50`}
+                                            className={`absolute top-full left-0 mt-2 w-56 bg-[#111118] border ${colors.border} rounded-lg shadow-xl overflow-hidden z-50`}
                                             role="menu"
                                         >
-                                            {item.subItems.map((subItem) => {
-                                                const isSubActive = isRouteActive(subItem.path, subItem.path === "/");
-                                                return (
-                                                    <NavLink
-                                                        key={subItem.path}
-                                                        to={subItem.path}
-                                                        end={subItem.path === "/"}
-                                                        className={({ isActive }) =>
-                                                            `block px-4 py-3 transition-colors focus:outline-none focus-visible:ring-2 ${colors.ring} focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a0a0f] ${isActive
-                                                                ? `${colors.active} ${colors.bg}`
-                                                                : "text-gray-400 hover:text-white hover:bg-white/5"
-                                                            }`
-                                                        }
-                                                        role="menuitem"
-                                                        onClick={() => setDesktopDropdown(null)}
-                                                    >
-                                                        {subItem.name}
-                                                    </NavLink>
-                                                );
-                                            })}
+                                            {item.subItems.map((subItem) => (
+                                                <NavLink
+                                                    key={subItem.path}
+                                                    to={subItem.path}
+                                                    end={subItem.path === "/"}
+                                                    className={({ isActive }) =>
+                                                        `block px-4 py-3 transition-colors focus:outline-none focus-visible:ring-2 ${colors.ring} focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a0a0f] ${isActive
+                                                            ? `${colors.active} ${colors.bg}`
+                                                            : "text-gray-400 hover:text-white hover:bg-white/5"
+                                                        }`
+                                                    }
+                                                    role="menuitem"
+                                                    onClick={() => setDesktopDropdown(null)}
+                                                >
+                                                    {subItem.name}
+                                                </NavLink>
+                                            ))}
                                         </div>
                                     )}
                                 </div>
@@ -303,8 +295,8 @@ const Navbar = () => {
                             className="flex items-center gap-2 text-white font-bold text-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a0a0f] rounded-lg"
                         >
                             <FiShield className="text-cyan-400 shrink-0" />
-                            <span className="hidden sm:inline">Secure Auth Project</span>
-                            <span className="sm:hidden">SecureAuth</span>
+                            <span className="hidden sm:inline">IWAPM Research</span>
+                            <span className="sm:hidden">IWAPM</span>
                         </NavLink>
                         <button
                             type="button"
@@ -320,7 +312,7 @@ const Navbar = () => {
                     <div className="px-4 py-6 flex flex-col gap-1">
                         {navItems.map((item) => {
                             if (!item.subItems) {
-                                // Regular link (Home, Comparison)
+                                // Regular link (Home, Experiment)
                                 const colorClasses = item.color === "blue"
                                     ? {
                                         active: "text-blue-400 font-semibold bg-blue-500/10",
@@ -330,7 +322,6 @@ const Navbar = () => {
                                         active: "text-cyan-400 font-semibold bg-white/5",
                                         inactive: "text-gray-400 hover:text-white hover:bg-white/5",
                                     };
-                                const isActive = isRouteActive(item.path, item.path === "/");
                                 return (
                                     <NavLink
                                         key={item.path}
@@ -349,9 +340,9 @@ const Navbar = () => {
                                 );
                             }
 
-                            // Accordion item (Insecure, Secure)
+                            // Accordion item (Baseline, IWAPM-Secured)
                             const isAccordionOpen = mobileAccordion === item.name;
-                            const isSectionActive = isRouteActive(item.path, false);
+                            const sectionActive = isRouteActive(item.path, false);
                             const colorMap = {
                                 red: {
                                     active: "text-red-400 font-semibold bg-red-500/10",
@@ -375,7 +366,7 @@ const Navbar = () => {
                                     <button
                                         type="button"
                                         onClick={() => toggleMobileAccordion(item.name)}
-                                        className={`flex items-center justify-between w-full px-4 py-3 rounded-lg transition-colors focus:outline-none focus-visible:ring-2 ${colors.ring} focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a0a0f] ${isSectionActive || isAccordionOpen
+                                        className={`flex items-center justify-between w-full px-4 py-3 rounded-lg transition-colors focus:outline-none focus-visible:ring-2 ${colors.ring} focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a0a0f] ${sectionActive || isAccordionOpen
                                             ? colors.active
                                             : colors.inactive
                                             }`}
@@ -394,25 +385,22 @@ const Navbar = () => {
                                             id={`${item.name}-mobile-accordion`}
                                             className="flex flex-col pl-4 pr-2 gap-1 mt-1"
                                         >
-                                            {item.subItems.map((subItem) => {
-                                                const isSubActive = isRouteActive(subItem.path, subItem.path === "/");
-                                                return (
-                                                    <NavLink
-                                                        key={subItem.path}
-                                                        to={subItem.path}
-                                                        end={subItem.path === "/"}
-                                                        onClick={handleMobileLinkClick}
-                                                        className={({ isActive }) =>
-                                                            `block px-4 py-2.5 rounded-lg transition-colors focus:outline-none focus-visible:ring-2 ${colors.ring} focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a0a0f] ${isActive
-                                                                ? `${colors.active} ${colors.bg}`
-                                                                : "text-gray-400 hover:text-white hover:bg-white/5"
-                                                            }`
-                                                        }
-                                                    >
-                                                        {subItem.name}
-                                                    </NavLink>
-                                                );
-                                            })}
+                                            {item.subItems.map((subItem) => (
+                                                <NavLink
+                                                    key={subItem.path}
+                                                    to={subItem.path}
+                                                    end={subItem.path === "/"}
+                                                    onClick={handleMobileLinkClick}
+                                                    className={({ isActive }) =>
+                                                        `block px-4 py-2.5 rounded-lg transition-colors focus:outline-none focus-visible:ring-2 ${colors.ring} focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a0a0f] ${isActive
+                                                            ? `${colors.active} ${colors.bg}`
+                                                            : "text-gray-400 hover:text-white hover:bg-white/5"
+                                                        }`
+                                                    }
+                                                >
+                                                    {subItem.name}
+                                                </NavLink>
+                                            ))}
                                         </div>
                                     )}
                                 </div>

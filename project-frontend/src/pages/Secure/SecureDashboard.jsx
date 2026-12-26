@@ -12,7 +12,7 @@ import {
     FiLoader,
     FiAlertTriangle,
     FiLock,
-    FiGlobe,
+    FiLogOut,
 } from "react-icons/fi";
 import api from "../../services/api";
 
@@ -21,6 +21,7 @@ const SecureDashboard = () => {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const [redirecting, setRedirecting] = useState(false);
+    const [loggingOut, setLoggingOut] = useState(false);
     const navigate = useNavigate();
 
     useEffect(() => {
@@ -32,38 +33,29 @@ const SecureDashboard = () => {
                 setUser(response.data.user);
             } catch (err) {
                 const status = err.response?.status;
-                const message = err.response?.data?.message || "An unexpected error occurred";
+                const message =
+                    err.response?.data?.message ||
+                    "An unexpected error occurred";
 
                 if (status === 401) {
                     setError({
                         type: "unauthorized",
-                        message: message,
+                        message,
                         redirect: true,
                     });
                     setRedirecting(true);
-                    setTimeout(() => {
-                        navigate("/secure/login");
-                    }, 2000);
+                    setTimeout(() => navigate("/secure/login"), 2000);
                 } else if (status === 403) {
-                    setError({
-                        type: "forbidden",
-                        message: message,
-                    });
+                    setError({ type: "forbidden", message });
                 } else if (status === 404) {
-                    setError({
-                        type: "not_found",
-                        message: message,
-                    });
+                    setError({ type: "not_found", message });
                 } else if (status >= 500) {
                     setError({
                         type: "server",
                         message: "Server error. Please try again later.",
                     });
                 } else {
-                    setError({
-                        type: "unknown",
-                        message: message,
-                    });
+                    setError({ type: "unknown", message });
                 }
             } finally {
                 setLoading(false);
@@ -73,7 +65,6 @@ const SecureDashboard = () => {
         fetchProfile();
     }, [navigate]);
 
-    // Format date safely
     const formatDate = (dateString) => {
         if (!dateString) return "Not available";
         try {
@@ -93,7 +84,20 @@ const SecureDashboard = () => {
         }
     };
 
-    // Loading state
+    const handleLogout = async () => {
+        try {
+            setLoggingOut(true);
+            await api.post("/secure/logout");
+            navigate("/secure/login");
+        } catch (err) {
+            console.error("Logout error:", err);
+            // Even if logout fails, redirect to login
+            navigate("/secure/login");
+        } finally {
+            setLoggingOut(false);
+        }
+    };
+
     if (loading) {
         return (
             <main className="min-h-screen bg-[#0a0a0f] flex items-center justify-center p-4">
@@ -112,7 +116,6 @@ const SecureDashboard = () => {
         );
     }
 
-    // Error states
     if (error) {
         return (
             <main className="min-h-screen bg-[#0a0a0f] flex items-center justify-center p-4">
@@ -136,7 +139,7 @@ const SecureDashboard = () => {
                                 )}
                                 <Link
                                     to="/secure/login"
-                                    className="inline-flex items-center gap-2 px-6 py-3 bg-cyan-600/20 text-cyan-400 rounded-lg hover:bg-cyan-600/30 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a0a0f]"
+                                    className="inline-flex items-center gap-2 px-6 py-3 bg-cyan-600/20 text-cyan-400 rounded-lg hover:bg-cyan-600/30 transition-colors"
                                 >
                                     <FiArrowLeft size={18} />
                                     Return to Secure Login
@@ -157,14 +160,14 @@ const SecureDashboard = () => {
                             <div className="flex flex-col sm:flex-row gap-3 justify-center">
                                 <Link
                                     to="/secure"
-                                    className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-white/5 text-white rounded-lg hover:bg-white/10 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a0a0f]"
+                                    className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-white/5 text-white rounded-lg hover:bg-white/10 transition-colors"
                                 >
                                     <FiArrowLeft size={18} />
                                     Back to Secure System
                                 </Link>
                                 <Link
                                     to="/secure/login"
-                                    className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-cyan-600/20 text-cyan-400 rounded-lg hover:bg-cyan-600/30 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a0a0f]"
+                                    className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-cyan-600/20 text-cyan-400 rounded-lg hover:bg-cyan-600/30 transition-colors"
                                 >
                                     <FiLock size={18} />
                                     Secure Login
@@ -177,24 +180,42 @@ const SecureDashboard = () => {
         );
     }
 
-    // Success state - authenticated user
     return (
         <main className="min-h-screen bg-[#0a0a0f]">
-            {/* Subtle grid background */}
             <div className="absolute inset-0 bg-[radial-gradient(#ffffff_1px,transparent_1px)] bg-[size:40px_40px] opacity-[0.03] pointer-events-none" />
 
             <div className="relative container mx-auto px-4 py-8 sm:py-12 max-w-4xl">
-                {/* Back navigation */}
-                <Link
-                    to="/secure"
-                    className="inline-flex items-center gap-2 text-gray-400 hover:text-cyan-400 transition-colors mb-6 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a0a0f] rounded-lg px-3 py-2"
-                    aria-label="Back to Secure System"
-                >
-                    <FiArrowLeft size={18} />
-                    Back to Secure System
-                </Link>
+                <div className="flex items-center justify-between mb-6">
+                    <Link
+                        to="/secure"
+                        className="inline-flex items-center gap-2 text-gray-400 hover:text-cyan-400 transition-colors rounded-lg px-3 py-2"
+                        aria-label="Back to Secure System"
+                    >
+                        <FiArrowLeft size={18} />
+                        Back to Secure System
+                    </Link>
 
-                {/* Page header */}
+                    {/* ✅ NEW: Logout button */}
+                    <button
+                        type="button"
+                        onClick={handleLogout}
+                        disabled={loggingOut}
+                        className="inline-flex items-center gap-2 px-4 py-2 bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-red-400 hover:text-red-300 rounded-lg text-sm font-medium transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                        {loggingOut ? (
+                            <>
+                                <FiLoader className="w-4 h-4 animate-spin" />
+                                Logging out...
+                            </>
+                        ) : (
+                            <>
+                                <FiLogOut className="w-4 h-4" />
+                                Logout
+                            </>
+                        )}
+                    </button>
+                </div>
+
                 <header className="mb-8">
                     <div className="flex items-center gap-3 mb-2">
                         <FiShield className="text-cyan-400 w-8 h-8" />
@@ -213,7 +234,6 @@ const SecureDashboard = () => {
                     </div>
                 </header>
 
-                {/* Security notice */}
                 <div className="bg-cyan-500/5 border border-cyan-500/20 rounded-lg p-4 mb-8">
                     <div className="flex items-start gap-3">
                         <FiLock className="text-cyan-400 w-5 h-5 mt-0.5 shrink-0" />
@@ -222,25 +242,23 @@ const SecureDashboard = () => {
                                 Protected Resource Access Granted
                             </p>
                             <p className="text-gray-400 text-sm mt-1">
-                                The backend verified the JWT from your HTTP-only secureAuthToken cookie before returning this profile.
+                                The backend verified the JWT from your
+                                HTTP-only secureAuthToken cookie before
+                                returning this profile.
                             </p>
                         </div>
                     </div>
                 </div>
 
-                {/* Profile card */}
                 <section className="bg-[#111118] border border-white/10 rounded-xl overflow-hidden">
-                    {/* Card header */}
                     <div className="border-b border-white/10 px-6 py-4 bg-white/5">
                         <h2 className="text-lg font-semibold text-white">
                             User Profile
                         </h2>
                     </div>
 
-                    {/* Profile content */}
                     <div className="p-6 space-y-6">
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                            {/* Username */}
                             <div className="flex items-start gap-3 p-4 bg-white/5 rounded-lg">
                                 <FiUser className="text-cyan-400 w-5 h-5 mt-0.5 shrink-0" />
                                 <div>
@@ -253,7 +271,6 @@ const SecureDashboard = () => {
                                 </div>
                             </div>
 
-                            {/* Email */}
                             <div className="flex items-start gap-3 p-4 bg-white/5 rounded-lg">
                                 <FiMail className="text-cyan-400 w-5 h-5 mt-0.5 shrink-0" />
                                 <div>
@@ -266,7 +283,6 @@ const SecureDashboard = () => {
                                 </div>
                             </div>
 
-                            {/* Role */}
                             <div className="flex items-start gap-3 p-4 bg-white/5 rounded-lg">
                                 <FiBriefcase className="text-cyan-400 w-5 h-5 mt-0.5 shrink-0" />
                                 <div>
@@ -279,7 +295,6 @@ const SecureDashboard = () => {
                                 </div>
                             </div>
 
-                            {/* Account status */}
                             <div className="flex items-start gap-3 p-4 bg-white/5 rounded-lg">
                                 {user?.isActive ? (
                                     <FiCheckCircle className="text-green-400 w-5 h-5 mt-0.5 shrink-0" />
@@ -292,16 +307,19 @@ const SecureDashboard = () => {
                                     </p>
                                     <p className="text-white font-medium">
                                         {user?.isActive ? (
-                                            <span className="text-green-400">Active</span>
+                                            <span className="text-green-400">
+                                                Active
+                                            </span>
                                         ) : (
-                                            <span className="text-red-400">Inactive</span>
+                                            <span className="text-red-400">
+                                                Inactive
+                                            </span>
                                         )}
                                     </p>
                                 </div>
                             </div>
                         </div>
 
-                        {/* Last login */}
                         <div className="flex items-start gap-3 p-4 bg-white/5 rounded-lg">
                             <FiClock className="text-cyan-400 w-5 h-5 mt-0.5 shrink-0" />
                             <div>
@@ -314,7 +332,6 @@ const SecureDashboard = () => {
                             </div>
                         </div>
 
-                        {/* Authentication method */}
                         <div className="flex items-start gap-3 p-4 bg-cyan-500/5 border border-cyan-500/10 rounded-lg">
                             <FiLock className="text-cyan-400 w-5 h-5 mt-0.5 shrink-0" />
                             <div>
@@ -325,14 +342,14 @@ const SecureDashboard = () => {
                                     HTTP-Only JWT Cookie
                                 </p>
                                 <p className="text-gray-400 text-sm mt-1">
-                                    Token stored in secureAuthToken cookie. Not accessible to JavaScript.
+                                    Token stored in secureAuthToken cookie.
+                                    Not accessible to JavaScript.
                                 </p>
                             </div>
                         </div>
                     </div>
                 </section>
 
-                {/* Footer info */}
                 <footer className="mt-8 text-center text-xs text-gray-500 border-t border-white/5 pt-6">
                     <p className="flex items-center justify-center gap-2">
                         <FiShield size={14} />

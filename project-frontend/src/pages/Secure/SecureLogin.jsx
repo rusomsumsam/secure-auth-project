@@ -1,6 +1,6 @@
-import  { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import api from '../../services/api';
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import api from "../../services/api";
 import {
     FiMail,
     FiLock,
@@ -14,84 +14,119 @@ import {
     FiClock,
     FiUserCheck,
     FiTrendingUp,
-    FiAlertTriangle
-} from 'react-icons/fi';
-import { FaShieldAlt, FaUserShield } from 'react-icons/fa';
+    FiAlertTriangle,
+} from "react-icons/fi";
+import { FaShieldAlt, FaUserShield } from "react-icons/fa";
 
 const SecureLogin = () => {
     const navigate = useNavigate();
 
-    // Form state
     const [formData, setFormData] = useState({
-        email: '',
-        password: ''
+        email: "",
+        password: "",
     });
 
-    // UI state
     const [showPassword, setShowPassword] = useState(false);
     const [loading, setLoading] = useState(false);
-    const [error, setError] = useState('');
+    const [error, setError] = useState("");
     const [success, setSuccess] = useState(false);
-    const [loginAttempts, setLoginAttempts] = useState(0);
-    
+    const [restrictionActive, setRestrictionActive] = useState(false);
+    const [retryAfter, setRetryAfter] = useState(null);
 
-    // Handle input changes
     const handleChange = (e) => {
         const { name, value } = e.target;
-        setFormData(prev => ({
-            ...prev,
-            [name]: value
-        }));
-        // Clear error when user starts typing
-        if (error) setError('');
+        setFormData((prev) => ({ ...prev, [name]: value }));
+        if (error) setError("");
     };
 
-    // Handle form submission
     const handleSubmit = async (e) => {
         e.preventDefault();
-
         setLoading(true);
-        setError('');
+        setError("");
+        setRestrictionActive(false);
+        setRetryAfter(null);
 
         try {
-            const response = await api.post('/secure/login', formData);
-            
+            const response = await api.post("/secure/login", formData);
+
             if (response.status === 200) {
                 setSuccess(true);
-                setError('');
-                setLoginAttempts(0);
-                setFormData({
-                    email: '',
-                    password: ''
-                });
+                setError("");
+                setRestrictionActive(false);
+                setRetryAfter(null);
+                setFormData({ email: "", password: "" });
 
-                // Redirect after 2 seconds
                 setTimeout(() => {
-                    navigate('/secure');
+                    navigate("/secure");
                 }, 2000);
             }
         } catch (err) {
-            const errorMessage =
-                err.response?.data?.message ||
-                err.response?.data ||
-                'Invalid credentials. Please try again.';
+            const status = err.response?.status;
+            const backendMessage = err.response?.data?.message;
 
-            if (errorMessage.toLowerCase().includes("locked")) {
-                setLoginAttempts(5);
-            } else {
-                setLoginAttempts(prev => prev + 1);
+            // No HTTP response (network failure)
+            if (!err.response) {
+                setRestrictionActive(false);
+                setRetryAfter(null);
+                setError(
+                    "Unable to connect to the server. Please check your connection and try again."
+                );
+                return;
             }
 
-            setError(errorMessage);
+            if (status === 429) {
+                // Distinguish account-level restriction (explicit numeric
+                // retryAfter from the backend) from general rate limiting.
+                const backendRetryAfter = err.response?.data?.retryAfter;
+
+                if (
+                    typeof backendRetryAfter === "number" &&
+                    backendRetryAfter > 0
+                ) {
+                    setRestrictionActive(true);
+                    setRetryAfter(backendRetryAfter);
+                    setError(
+                        backendMessage ||
+                        "Too many requests. Please try again later."
+                    );
+                } else {
+                    setRestrictionActive(false);
+                    setRetryAfter(null);
+                    setError(
+                        backendMessage ||
+                        "Too many requests. Please try again later."
+                    );
+                }
+            } else if (status === 401) {
+                // Generic authentication failure; backend message is
+                // already generic and does not distinguish account existence.
+                setRestrictionActive(false);
+                setRetryAfter(null);
+                setError(
+                    backendMessage ||
+                    "Invalid credentials. Please try again."
+                );
+            } else if (status >= 500 && status < 600) {
+                setRestrictionActive(false);
+                setRetryAfter(null);
+                setError("Server error. Please try again later.");
+            } else {
+                setRestrictionActive(false);
+                setRetryAfter(null);
+                setError(backendMessage || "Login failed. Please try again.");
+            }
         } finally {
             setLoading(false);
         }
     };
 
+    const retryAfterMinutes =
+        restrictionActive && typeof retryAfter === "number"
+            ? Math.ceil(retryAfter / 60)
+            : null;
 
     return (
         <div className="min-h-screen bg-[#0a0a0f] text-gray-100 selection:bg-cyan-500 selection:text-white">
-            {/* Animated Background Grid */}
             <div className="fixed inset-0 z-0">
                 <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.02)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.02)_1px,transparent_1px)] bg-[size:40px_40px]" />
                 <div className="absolute inset-0 bg-gradient-to-b from-transparent via-cyan-900/5 to-transparent" />
@@ -99,7 +134,6 @@ const SecureLogin = () => {
 
             <div className="relative z-10 container mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-20">
                 <div className="max-w-4xl mx-auto">
-                    {/* Back Navigation */}
                     <Link
                         to="/secure"
                         className="inline-flex items-center gap-2 text-gray-400 hover:text-white transition-colors mb-8 group"
@@ -109,71 +143,86 @@ const SecureLogin = () => {
                     </Link>
 
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                        {/* Left Column - Login Form */}
+                        {/* LEFT: Form */}
                         <div className="relative">
                             <div className="absolute -inset-1 bg-gradient-to-r from-cyan-500/20 to-green-500/20 rounded-2xl blur-xl opacity-50" />
 
                             <div className="relative bg-[#111118] rounded-2xl p-6 lg:p-8 border border-cyan-500/30">
-                                {/* Header */}
                                 <div className="flex items-center justify-between mb-6">
                                     <div>
                                         <div className="flex items-center gap-2 mb-2">
                                             <FaUserShield className="text-cyan-400 text-xl" />
-                                            <h2 className="text-2xl font-bold text-white">Secure Login</h2>
+                                            <h2 className="text-2xl font-bold text-white">
+                                                Secure Login
+                                            </h2>
                                         </div>
                                         <div className="inline-flex items-center gap-2 bg-cyan-500/20 border border-cyan-500/30 rounded-full px-3 py-1">
                                             <FiShield className="text-cyan-400 w-3 h-3" />
-                                            <span className="text-xs font-medium text-cyan-300">Protected Environment</span>
-                                        </div>
-                                    </div>
-
-                                    {/* Login Attempts Counter */}
-                                    {loginAttempts > 0 && (
-                                        <div className="bg-yellow-500/10 border border-yellow-500/30 rounded-lg px-3 py-1.5">
-                                            <span className="text-xs text-yellow-400 font-medium">
-                                                Attempts: {Math.min(loginAttempts, 5)}/5
+                                            <span className="text-xs font-medium text-cyan-300">
+                                                Protected Environment
                                             </span>
                                         </div>
-                                    )}
-
-                                    
+                                    </div>
                                 </div>
 
-                                {/* Success Message */}
                                 {success && (
                                     <div className="mb-6 bg-green-500/10 border border-green-500/30 rounded-xl p-4">
                                         <div className="flex items-start gap-3">
                                             <FiCheckCircle className="text-green-400 w-5 h-5 mt-0.5 shrink-0" />
                                             <div>
-                                                <h4 className="text-green-400 font-medium">Success!</h4>
-                                                <p className="text-green-400/80 text-sm">Login successful! Redirecting...</p>
+                                                <h4 className="text-green-400 font-medium">
+                                                    Success!
+                                                </h4>
+                                                <p className="text-green-400/80 text-sm">
+                                                    Login successful! Redirecting...
+                                                </p>
                                             </div>
                                         </div>
                                     </div>
                                 )}
 
-                                {/* Error Message */}
-                                {error && (
+                                {restrictionActive && (
+                                    <div className="mb-6 bg-amber-500/10 border border-amber-500/30 rounded-xl p-4">
+                                        <div className="flex items-start gap-3">
+                                            <FiClock className="text-amber-400 w-5 h-5 mt-0.5 shrink-0" />
+                                            <div>
+                                                <h4 className="text-amber-400 font-medium">
+                                                    Temporary Restriction Active
+                                                </h4>
+                                                <p className="text-amber-400/80 text-sm">
+                                                    Your account is temporarily
+                                                    restricted.{" "}
+                                                    {retryAfterMinutes !== null
+                                                        ? `Please try again in ${retryAfterMinutes} minute(s).`
+                                                        : "Please try again later."}
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                )}
+
+                                {error && !restrictionActive && (
                                     <div className="mb-6 bg-red-500/10 border border-red-500/30 rounded-xl p-4">
                                         <div className="flex items-start gap-3">
                                             <FiXCircle className="text-red-400 w-5 h-5 mt-0.5 shrink-0" />
                                             <div>
                                                 <h4 className="text-red-400 font-medium">
-                                                    {error.toLowerCase().includes("locked")
-                                                        ? "Account Locked"
-                                                        : "Login Failed"}
+                                                    Login Failed
                                                 </h4>
-                                                <p className="text-red-400/80 text-sm">{error}</p>
+                                                <p className="text-red-400/80 text-sm">
+                                                    {error}
+                                                </p>
                                             </div>
                                         </div>
                                     </div>
                                 )}
 
-                                {/* Form */}
                                 <form onSubmit={handleSubmit} className="space-y-4">
-                                    {/* Email Field */}
                                     <div>
-                                        <label htmlFor="email" className="block text-sm font-medium text-gray-400 mb-1.5">
+                                        <label
+                                            htmlFor="email"
+                                            className="block text-sm font-medium text-gray-400 mb-1.5"
+                                        >
                                             Email
                                         </label>
                                         <div className="relative">
@@ -194,9 +243,11 @@ const SecureLogin = () => {
                                         </div>
                                     </div>
 
-                                    {/* Password Field */}
                                     <div>
-                                        <label htmlFor="password" className="block text-sm font-medium text-gray-400 mb-1.5">
+                                        <label
+                                            htmlFor="password"
+                                            className="block text-sm font-medium text-gray-400 mb-1.5"
+                                        >
                                             Password
                                         </label>
                                         <div className="relative">
@@ -204,7 +255,11 @@ const SecureLogin = () => {
                                                 <FiLock className="text-gray-500 w-5 h-5" />
                                             </div>
                                             <input
-                                                type={showPassword ? 'text' : 'password'}
+                                                type={
+                                                    showPassword
+                                                        ? "text"
+                                                        : "password"
+                                                }
                                                 id="password"
                                                 name="password"
                                                 value={formData.password}
@@ -216,7 +271,11 @@ const SecureLogin = () => {
                                             />
                                             <button
                                                 type="button"
-                                                onClick={() => setShowPassword(!showPassword)}
+                                                onClick={() =>
+                                                    setShowPassword(
+                                                        !showPassword
+                                                    )
+                                                }
                                                 className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-500 hover:text-gray-300 transition-colors"
                                                 disabled={loading || success}
                                             >
@@ -229,10 +288,18 @@ const SecureLogin = () => {
                                         </div>
                                     </div>
 
-                                    {/* Submit Button */}
+                                    <div className="flex justify-end -mt-2">
+                                        <Link
+                                            to="/secure/forgot-password"
+                                            className="text-xs text-cyan-400 hover:text-cyan-300 font-medium transition-colors"
+                                        >
+                                            Forgot password?
+                                        </Link>
+                                    </div>
+
                                     <button
                                         type="submit"
-                                        disabled={loading || success }
+                                        disabled={loading || success}
                                         className="w-full bg-gradient-to-r from-cyan-500 to-green-500 hover:from-cyan-400 hover:to-green-400 text-white py-3.5 rounded-xl font-medium transition-all hover:scale-[1.02] shadow-lg shadow-cyan-500/25 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 flex items-center justify-center gap-2"
                                     >
                                         {loading ? (
@@ -245,7 +312,7 @@ const SecureLogin = () => {
                                                 <FiCheckCircle className="w-5 h-5" />
                                                 <span>Logged In!</span>
                                             </>
-                                        )  : (
+                                        ) : (
                                             <>
                                                 <FiShield className="w-5 h-5" />
                                                 <span>Secure Login</span>
@@ -254,10 +321,9 @@ const SecureLogin = () => {
                                     </button>
                                 </form>
 
-                                {/* Register Link */}
                                 <div className="mt-4 text-center">
                                     <p className="text-sm text-gray-400">
-                                        Don't have an account?{' '}
+                                        Don't have an account?{" "}
                                         <Link
                                             to="/secure/register"
                                             className="text-cyan-400 hover:text-cyan-300 font-medium transition-colors"
@@ -269,58 +335,70 @@ const SecureLogin = () => {
                             </div>
                         </div>
 
-                        {/* Right Column - Security Features */}
+                        {/* RIGHT: Security Info */}
                         <div className="space-y-4">
-                            {/* Main Security Card */}
                             <div className="bg-[#111118] rounded-2xl p-6 border border-cyan-500/30">
                                 <div className="flex items-center gap-3 mb-4">
                                     <div className="w-10 h-10 rounded-xl bg-cyan-500/20 flex items-center justify-center">
                                         <FaShieldAlt className="text-cyan-400 text-xl" />
                                     </div>
                                     <div>
-                                        <h3 className="text-lg font-bold text-white">Security Features</h3>
-                                        <p className="text-xs text-cyan-400">Authentication Protection</p>
+                                        <h3 className="text-lg font-bold text-white">
+                                            Security Features
+                                        </h3>
+                                        <p className="text-xs text-cyan-400">
+                                            Authentication Protection
+                                        </p>
                                     </div>
                                 </div>
 
                                 <div className="space-y-3">
-                                    {/* Feature 1 */}
                                     <div className="bg-cyan-500/5 rounded-xl p-4 border border-cyan-500/20">
                                         <div className="flex items-start gap-3">
                                             <FiCheckCircle className="text-cyan-400 w-5 h-5 mt-0.5 shrink-0" />
                                             <div>
-                                                <h4 className="text-cyan-300 font-medium text-sm">✅ Bcrypt Password Verification</h4>
+                                                <h4 className="text-cyan-300 font-medium text-sm">
+                                                    Bcrypt Password Verification
+                                                </h4>
                                                 <p className="text-gray-400 text-xs mt-1">
-                                                    Passwords are verified using bcrypt hashing, ensuring secure
-                                                    and cryptographically strong password comparison.
+                                                    Passwords are verified using
+                                                    bcrypt hashing, ensuring secure
+                                                    and cryptographically strong
+                                                    password comparison.
                                                 </p>
                                             </div>
                                         </div>
                                     </div>
 
-                                    {/* Feature 2 */}
-                                    <div className="bg-cyan-500/5 rounded-xl p-4 border border-cyan-500/20">
-                                        <div className="flex items-start gap-3">
-                                            <FiLock className="text-cyan-400 w-5 h-5 mt-0.5 shrink-0" />
-                                            <div>
-                                                <h4 className="text-cyan-300 font-medium text-sm">✅ Account Locking Protection</h4>
-                                                <p className="text-gray-400 text-xs mt-1">
-                                                    Accounts are automatically locked after 5 failed login attempts,
-                                                    preventing brute-force attacks and unauthorized access.
-                                                </p>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    {/* Feature 3 */}
                                     <div className="bg-cyan-500/5 rounded-xl p-4 border border-cyan-500/20">
                                         <div className="flex items-start gap-3">
                                             <FiTrendingUp className="text-cyan-400 w-5 h-5 mt-0.5 shrink-0" />
                                             <div>
-                                                <h4 className="text-cyan-300 font-medium text-sm">✅ Secure Authentication Flow</h4>
+                                                <h4 className="text-cyan-300 font-medium text-sm">
+                                                    Progressive Delay
+                                                </h4>
                                                 <p className="text-gray-400 text-xs mt-1">
-                                                    Protected authentication flow with bcrypt password verification,
-                                                    account locking mechanism, and secure credential handling.
+                                                    Response time increases
+                                                    gradually after repeated failed
+                                                    attempts to slow automated
+                                                    guessing.
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div className="bg-cyan-500/5 rounded-xl p-4 border border-cyan-500/20">
+                                        <div className="flex items-start gap-3">
+                                            <FiShield className="text-cyan-400 w-5 h-5 mt-0.5 shrink-0" />
+                                            <div>
+                                                <h4 className="text-cyan-300 font-medium text-sm">
+                                                    Temporary Restriction
+                                                </h4>
+                                                <p className="text-gray-400 text-xs mt-1">
+                                                    After 5 failed attempts, a
+                                                    temporary 5-minute restriction
+                                                    is applied. The restriction
+                                                    expires automatically.
                                                 </p>
                                             </div>
                                         </div>
@@ -328,106 +406,126 @@ const SecureLogin = () => {
                                 </div>
                             </div>
 
-                            {/* Account Lock Info Card */}
-                            <div className="bg-[#111118] rounded-2xl p-6 border border-yellow-500/30">
+                            <div className="bg-[#111118] rounded-2xl p-6 border border-amber-500/30">
                                 <div className="flex items-center gap-3 mb-4">
-                                    <div className="w-10 h-10 rounded-xl bg-yellow-500/20 flex items-center justify-center">
-                                        <FiAlertTriangle className="text-yellow-400 text-xl" />
+                                    <div className="w-10 h-10 rounded-xl bg-amber-500/20 flex items-center justify-center">
+                                        <FiAlertTriangle className="text-amber-400 text-xl" />
                                     </div>
                                     <div>
-                                        <h3 className="text-lg font-bold text-white">Account Lock Policy</h3>
-                                        <p className="text-xs text-yellow-400">Brute-Force Protection</p>
+                                        <h3 className="text-lg font-bold text-white">
+                                            Temporary Restriction Policy
+                                        </h3>
+                                        <p className="text-xs text-amber-400">
+                                            Availability-Aware Protection
+                                        </p>
                                     </div>
                                 </div>
 
                                 <div className="space-y-3">
-                                    <div className="bg-yellow-500/5 rounded-xl p-4 border border-yellow-500/20">
+                                    <div className="bg-amber-500/5 rounded-xl p-4 border border-amber-500/20">
                                         <p className="text-gray-400 text-sm">
-                                            After <span className="text-yellow-400 font-semibold">5 failed login attempts</span>,
-                                            the account will automatically be locked for <span className="text-yellow-400 font-semibold">5 minutes</span>.
+                                            After{" "}
+                                            <span className="text-amber-400 font-semibold">
+                                                5 failed login attempts
+                                            </span>
+                                            , the account is temporarily
+                                            restricted for{" "}
+                                            <span className="text-amber-400 font-semibold">
+                                                5 minutes
+                                            </span>
+                                            . The restriction expires{" "}
+                                            <span className="text-green-400 font-semibold">
+                                                automatically
+                                            </span>{" "}
+                                            — no permanent account lock.
                                         </p>
                                     </div>
 
-                                    <div className="flex items-center gap-4 text-sm">
+                                    <div className="flex items-center gap-4 text-sm flex-wrap">
                                         <div className="flex items-center gap-2 text-green-400">
                                             <FiCheckCircle className="w-4 h-4" />
-                                            <span>Successful: {
-                                                error.toLowerCase().includes("locked")
-                                                    ? "Locked"
-                                                    : loginAttempts === 0
-                                                        ? "Ready"
-                                                        : "Monitoring"
-                                            }</span>
+                                            <span>Auto-Expiry</span>
                                         </div>
-                                        <div className="flex items-center gap-2 text-yellow-400">
+                                        <div className="flex items-center gap-2 text-cyan-400">
                                             <FiClock className="w-4 h-4" />
-                                            <span>
-                                                Backend Controlled
-                                            </span>
+                                            <span>Progressive Delay</span>
+                                        </div>
+                                        <div className="flex items-center gap-2 text-blue-400">
+                                            <FiUserCheck className="w-4 h-4" />
+                                            <span>Legitimate Recovery</span>
                                         </div>
                                     </div>
                                 </div>
                             </div>
 
-                            {/* Login Attempts Log */}
+                            {/* Local Form State (not backend account state) */}
                             <div className="bg-[#111118] rounded-2xl p-6 border border-gray-700/30">
                                 <div className="flex items-center gap-3 mb-4">
                                     <div className="w-10 h-10 rounded-xl bg-gray-700/20 flex items-center justify-center">
                                         <FiUserCheck className="text-gray-400 text-xl" />
                                     </div>
                                     <div>
-                                        <h3 className="text-lg font-bold text-white">Login Attempts Log</h3>
-                                        <p className="text-xs text-gray-400">Recent Authentication Activity</p>
+                                        <h3 className="text-lg font-bold text-white">
+                                            Form Status
+                                        </h3>
+                                        <p className="text-xs text-gray-400">
+                                            Local form state only
+                                        </p>
                                     </div>
                                 </div>
 
                                 <div className="space-y-2">
-                                    {loginAttempts === 0 && (
+                                    {!restrictionActive && !error && !success && (
                                         <div className="bg-green-500/10 rounded-lg p-3 border border-green-500/20">
                                             <div className="flex items-center justify-between text-sm">
-                                                <span className="text-green-400">✅ Ready for login</span>
-                                                <span className="text-gray-500 text-xs">0/5 attempts</span>
+                                                <span className="text-green-400">
+                                                    Ready to submit credentials
+                                                </span>
+                                                <span className="text-gray-500 text-xs">
+                                                    Local state
+                                                </span>
                                             </div>
                                         </div>
                                     )}
 
-                                    {loginAttempts > 0 && loginAttempts < 5 && (
-                                        <>
-                                            {[...Array(loginAttempts)].map((_, i) => (
-                                                <div key={i} className="bg-red-500/10 rounded-lg p-3 border border-red-500/20">
-                                                    <div className="flex items-center justify-between text-sm">
-                                                        <span className="text-red-400">❌ Login Failed ({i + 1}/5)</span>
-                                                        <span className="text-gray-500 text-xs">Invalid credentials</span>
-                                                    </div>
-                                                </div>
-                                            ))}
-                                        </>
-                                    )}
-
-                                    {loginAttempts >= 5 &&
-                                        error.toLowerCase().includes("locked") && (
-                                        <div className="bg-red-500/10 rounded-lg p-3 border border-red-500/30">
+                                    {error && !restrictionActive && (
+                                        <div className="bg-red-500/10 rounded-lg p-3 border border-red-500/20">
                                             <div className="flex items-center justify-between text-sm">
                                                 <span className="text-red-400">
-                                                    🔒 Account Locked
+                                                    Login failed
                                                 </span>
-
-                                                <span className="text-red-400 font-medium">
-                                                    5/5 Attempts
+                                                <span className="text-gray-500 text-xs">
+                                                    Generic response
                                                 </span>
                                             </div>
                                         </div>
                                     )}
 
+                                    {restrictionActive && (
+                                        <div className="bg-amber-500/10 rounded-lg p-3 border border-amber-500/30">
+                                            <div className="flex items-center justify-between text-sm">
+                                                <span className="text-amber-400">
+                                                    Temporarily restricted
+                                                </span>
+                                                <span className="text-amber-400 font-medium">
+                                                    {retryAfterMinutes !== null
+                                                        ? `${retryAfterMinutes} min`
+                                                        : "Retry later"}
+                                                </span>
+                                            </div>
+                                        </div>
+                                    )}
 
                                     {success && (
                                         <div className="bg-green-500/10 rounded-lg p-3 border border-green-500/20">
                                             <div className="flex items-center justify-between text-sm">
                                                 <span className="text-green-400 flex items-center gap-2">
                                                     <FiCheckCircle className="w-4 h-4" />
-                                                    ✅ Login Successful
+                                                    Login successful
                                                 </span>
-                                                <span className="text-green-400 font-medium">Authenticated</span>
+                                                <span className="text-green-400 font-medium">
+                                                    Authenticated
+                                                </span>
                                             </div>
                                         </div>
                                     )}

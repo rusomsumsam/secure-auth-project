@@ -1,6 +1,7 @@
 const jwt = require("jsonwebtoken");
+const SecureUser = require("../models/SecureUser");
 
-const authenticateUser = (req, res, next) => {
+const authenticateUser = async (req, res, next) => {
     try {
         const token = req.cookies.secureAuthToken;
 
@@ -10,14 +11,33 @@ const authenticateUser = (req, res, next) => {
             });
         }
 
-        const decodedToken = jwt.verify(
-            token,
-            process.env.JWT_SECRET
+        const decoded = jwt.verify(token, process.env.JWT_SECRET);
+
+        const user = await SecureUser.findById(decoded.userId).select(
+            "tokenVersion isActive"
         );
 
+        if (!user || !user.isActive) {
+            return res.status(401).json({
+                message: "Authentication required",
+            });
+        }
+
+        const decodedVersion =
+            typeof decoded.tokenVersion === "number"
+                ? decoded.tokenVersion
+                : 0;
+
+        if (decodedVersion !== user.tokenVersion) {
+            return res.status(401).json({
+                message: "Session invalidated. Please log in again.",
+            });
+        }
+
         req.user = {
-            userId: decodedToken.userId,
-            role: decodedToken.role,
+            userId: decoded.userId,
+            role: decoded.role,
+            tokenVersion: decodedVersion,
         };
 
         next();
@@ -31,14 +51,11 @@ const authenticateUser = (req, res, next) => {
 
         if (error.name === "JsonWebTokenError") {
             return res.status(401).json({
-                message: "Invalid authentication token",
+                message: "Authentication required",
             });
         }
 
-        console.error(
-            "Authentication middleware error:",
-            error
-        );
+        console.error("Auth middleware error:", error.message);
 
         return res.status(500).json({
             message: "Server Error",

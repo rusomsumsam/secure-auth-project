@@ -7,9 +7,9 @@ const Footer = () => {
     // Navigation data matches AppRoutes paths exactly
     const mainNavItems = [
         { name: "Home", path: "/" },
-        { name: "Insecure Demo", path: "/insecure" },
-        { name: "Secure Demo", path: "/secure" },
-        { name: "Comparison", path: "/comparison" },
+        { name: "Baseline Configuration", path: "/insecure" },
+        { name: "IWAPM-Secured Configuration", path: "/secure" },
+        { name: "Experimental Comparison", path: "/comparison" },
     ];
 
     const secureNavItems = [
@@ -24,7 +24,7 @@ const Footer = () => {
         "Express",
         "MongoDB Atlas",
         "JWT",
-        "BCrypt",
+        "bcrypt",
         "Tailwind CSS",
     ];
 
@@ -59,12 +59,15 @@ const Footer = () => {
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-10">
                     {/* Project Identity */}
                     <div className="flex flex-col gap-3">
-                        <div className="flex items-center gap-2 text-white">
-                            <FiShield className="text-cyan-400 shrink-0" size={24} aria-hidden="true" />
-                            <span className="font-bold text-lg">Secure Auth Project</span>
+                        <div className="flex items-start gap-2 text-white">
+                            <FiShield className="text-cyan-400 shrink-0 mt-0.5" size={24} aria-hidden="true" />
+                            <span className="font-bold text-lg leading-snug">
+                                IWAPM Authentication Research Prototype
+                            </span>
                         </div>
                         <p className="text-sm text-gray-400 leading-relaxed max-w-xs">
-                            A thesis-based comparative demonstration of insecure and enhanced web authentication mechanisms.
+                            A controlled academic prototype for comparative evaluation of baseline and
+                            IWAPM-secured web authentication.
                         </p>
                     </div>
 
@@ -95,11 +98,11 @@ const Footer = () => {
                         </nav>
                     </div>
 
-                    {/* Secure Module Navigation */}
+                    {/* IWAPM-Secured Module Navigation */}
                     <div>
-                        <nav aria-label="Secure module navigation">
+                        <nav aria-label="IWAPM-secured module navigation">
                             <h2 className="text-sm font-semibold text-white uppercase tracking-wider mb-3">
-                                Secure Module
+                                IWAPM-Secured
                             </h2>
                             <ul className="flex flex-col gap-2">
                                 {secureNavItems.map((item) => (
@@ -140,7 +143,9 @@ const Footer = () => {
                         </div>
                         <div>
                             <p className="text-xs text-gray-500 leading-relaxed max-w-xs border-l-2 border-cyan-400/30 pl-3">
-                                The insecure environment is intentionally vulnerable and must be used only with synthetic test credentials for educational and research purposes.
+                                The baseline configuration contains intentional experimental weaknesses and
+                                is restricted to an isolated and authorised research environment using
+                                synthetic test data.
                             </p>
                         </div>
                     </div>
@@ -152,9 +157,9 @@ const Footer = () => {
                     <div className="flex flex-wrap items-center gap-2">
                         <span>&copy; {currentYear}</span>
                         <span className="text-white/30" aria-hidden="true">•</span>
-                        <span>Secure Auth Project</span>
+                        <span>IWAPM Research</span>
                         <span className="text-white/30" aria-hidden="true">•</span>
-                        <span>Academic Thesis Demonstration</span>
+                        <span>Academic Research Prototype</span>
                     </div>
                     <div className="flex items-center gap-2">
                         <span className="bg-cyan-400/10 text-cyan-400/80 px-2.5 py-0.5 rounded-full border border-cyan-400/20 text-[10px] font-medium tracking-wide">

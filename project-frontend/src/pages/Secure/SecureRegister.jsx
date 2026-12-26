@@ -1,6 +1,6 @@
-import  { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import api from '../../services/api';
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import api from "../../services/api";
 import {
     FiUser,
     FiMail,
@@ -14,63 +14,50 @@ import {
     FiEyeOff,
     FiDatabase,
     FiUserCheck,
-    FiTrendingUp
-} from 'react-icons/fi';
-import { FaShieldAlt, FaUserShield } from 'react-icons/fa';
+    FiTrendingUp,
+} from "react-icons/fi";
+import { FaShieldAlt, FaUserShield } from "react-icons/fa";
 
 const SecureRegister = () => {
     const navigate = useNavigate();
 
-    // Form state
     const [formData, setFormData] = useState({
-        username: '',
-        email: '',
-        password: ''
+        username: "",
+        email: "",
+        password: "",
     });
 
-    // UI state
     const [showPassword, setShowPassword] = useState(false);
     const [loading, setLoading] = useState(false);
-    const [error, setError] = useState('');
+    const [error, setError] = useState("");
     const [success, setSuccess] = useState(false);
 
-    // Handle input changes
     const handleChange = (e) => {
         const { name, value } = e.target;
-        setFormData(prev => ({
-            ...prev,
-            [name]: value
-        }));
-        // Clear error when user starts typing
-        if (error) setError('');
+        setFormData((prev) => ({ ...prev, [name]: value }));
+        if (error) setError("");
     };
 
-    // Handle form submission
     const handleSubmit = async (e) => {
         e.preventDefault();
         setLoading(true);
-        setError('');
+        setError("");
 
         try {
-            const response = await api.post('/secure/register', formData);
+            const response = await api.post("/secure/register", formData);
 
             if (response.status === 200 || response.status === 201) {
                 setSuccess(true);
-                setFormData({
-                    username: '',
-                    email: '',
-                    password: ''
-                });
+                setFormData({ username: "", email: "", password: "" });
 
-                // Redirect after 2 seconds
                 setTimeout(() => {
-                    navigate('/secure/login');
+                    navigate("/secure/login");
                 }, 2000);
             }
         } catch (err) {
             setError(
                 err.response?.data?.message ||
-                'Registration failed. Please try again.'
+                "Registration failed. Please try again."
             );
         } finally {
             setLoading(false);
@@ -79,7 +66,6 @@ const SecureRegister = () => {
 
     return (
         <div className="min-h-screen bg-[#0a0a0f] text-gray-100 selection:bg-cyan-500 selection:text-white">
-            {/* Animated Background Grid */}
             <div className="fixed inset-0 z-0">
                 <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.02)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.02)_1px,transparent_1px)] bg-[size:40px_40px]" />
                 <div className="absolute inset-0 bg-gradient-to-b from-transparent via-cyan-900/5 to-transparent" />
@@ -87,7 +73,6 @@ const SecureRegister = () => {
 
             <div className="relative z-10 container mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-20">
                 <div className="max-w-4xl mx-auto">
-                    {/* Back Navigation */}
                     <Link
                         to="/secure"
                         className="inline-flex items-center gap-2 text-gray-400 hover:text-white transition-colors mb-8 group"
@@ -97,56 +82,66 @@ const SecureRegister = () => {
                     </Link>
 
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                        {/* Left Column - Registration Form */}
+                        {/* LEFT: Form */}
                         <div className="relative">
                             <div className="absolute -inset-1 bg-gradient-to-r from-cyan-500/20 to-green-500/20 rounded-2xl blur-xl opacity-50" />
 
                             <div className="relative bg-[#111118] rounded-2xl p-6 lg:p-8 border border-cyan-500/30">
-                                {/* Header */}
                                 <div className="flex items-center justify-between mb-6">
                                     <div>
                                         <div className="flex items-center gap-2 mb-2">
                                             <FaUserShield className="text-cyan-400 text-xl" />
-                                            <h2 className="text-2xl font-bold text-white">Secure Registration</h2>
+                                            <h2 className="text-2xl font-bold text-white">
+                                                Secure Registration
+                                            </h2>
                                         </div>
                                         <div className="inline-flex items-center gap-2 bg-cyan-500/20 border border-cyan-500/30 rounded-full px-3 py-1">
                                             <FiShield className="text-cyan-400 w-3 h-3" />
-                                            <span className="text-xs font-medium text-cyan-300">Protected Environment</span>
+                                            <span className="text-xs font-medium text-cyan-300">
+                                                Protected Environment
+                                            </span>
                                         </div>
                                     </div>
                                 </div>
 
-                                {/* Success Message */}
                                 {success && (
                                     <div className="mb-6 bg-green-500/10 border border-green-500/30 rounded-xl p-4">
                                         <div className="flex items-start gap-3">
                                             <FiCheckCircle className="text-green-400 w-5 h-5 mt-0.5 shrink-0" />
                                             <div>
-                                                <h4 className="text-green-400 font-medium">Success!</h4>
-                                                <p className="text-green-400/80 text-sm">Secure User Registered Successfully</p>
+                                                <h4 className="text-green-400 font-medium">
+                                                    Success!
+                                                </h4>
+                                                <p className="text-green-400/80 text-sm">
+                                                    Secure User Registered Successfully
+                                                </p>
                                             </div>
                                         </div>
                                     </div>
                                 )}
 
-                                {/* Error Message */}
                                 {error && (
                                     <div className="mb-6 bg-red-500/10 border border-red-500/30 rounded-xl p-4">
                                         <div className="flex items-start gap-3">
                                             <FiXCircle className="text-red-400 w-5 h-5 mt-0.5 shrink-0" />
                                             <div>
-                                                <h4 className="text-red-400 font-medium">Error</h4>
-                                                <p className="text-red-400/80 text-sm">{error}</p>
+                                                <h4 className="text-red-400 font-medium">
+                                                    Error
+                                                </h4>
+                                                <p className="text-red-400/80 text-sm">
+                                                    {error}
+                                                </p>
                                             </div>
                                         </div>
                                     </div>
                                 )}
 
-                                {/* Form */}
                                 <form onSubmit={handleSubmit} className="space-y-4">
-                                    {/* Username Field */}
                                     <div>
-                                        <label htmlFor="username" className="block text-sm font-medium text-gray-400 mb-1.5">
+                                        <label
+                                            htmlFor="username"
+                                            className="block text-sm font-medium text-gray-400 mb-1.5"
+                                        >
                                             Username
                                         </label>
                                         <div className="relative">
@@ -167,9 +162,11 @@ const SecureRegister = () => {
                                         </div>
                                     </div>
 
-                                    {/* Email Field */}
                                     <div>
-                                        <label htmlFor="email" className="block text-sm font-medium text-gray-400 mb-1.5">
+                                        <label
+                                            htmlFor="email"
+                                            className="block text-sm font-medium text-gray-400 mb-1.5"
+                                        >
                                             Email
                                         </label>
                                         <div className="relative">
@@ -190,9 +187,11 @@ const SecureRegister = () => {
                                         </div>
                                     </div>
 
-                                    {/* Password Field */}
                                     <div>
-                                        <label htmlFor="password" className="block text-sm font-medium text-gray-400 mb-1.5">
+                                        <label
+                                            htmlFor="password"
+                                            className="block text-sm font-medium text-gray-400 mb-1.5"
+                                        >
                                             Password
                                         </label>
                                         <div className="relative">
@@ -200,7 +199,11 @@ const SecureRegister = () => {
                                                 <FiLock className="text-gray-500 w-5 h-5" />
                                             </div>
                                             <input
-                                                type={showPassword ? 'text' : 'password'}
+                                                type={
+                                                    showPassword
+                                                        ? "text"
+                                                        : "password"
+                                                }
                                                 id="password"
                                                 name="password"
                                                 value={formData.password}
@@ -212,7 +215,11 @@ const SecureRegister = () => {
                                             />
                                             <button
                                                 type="button"
-                                                onClick={() => setShowPassword(!showPassword)}
+                                                onClick={() =>
+                                                    setShowPassword(
+                                                        !showPassword
+                                                    )
+                                                }
                                                 className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-500 hover:text-gray-300 transition-colors"
                                                 disabled={loading || success}
                                             >
@@ -223,9 +230,12 @@ const SecureRegister = () => {
                                                 )}
                                             </button>
                                         </div>
+                                        <p className="mt-1 text-xs text-gray-500">
+                                            Must be 8-128 chars with uppercase,
+                                            lowercase, and a number.
+                                        </p>
                                     </div>
 
-                                    {/* Submit Button */}
                                     <button
                                         type="submit"
                                         disabled={loading || success}
@@ -250,10 +260,9 @@ const SecureRegister = () => {
                                     </button>
                                 </form>
 
-                                {/* Login Link */}
                                 <div className="mt-4 text-center">
                                     <p className="text-sm text-gray-400">
-                                        Already have an account?{' '}
+                                        Already have an account?{" "}
                                         <Link
                                             to="/secure/login"
                                             className="text-cyan-400 hover:text-cyan-300 font-medium transition-colors"
@@ -265,72 +274,83 @@ const SecureRegister = () => {
                             </div>
                         </div>
 
-                        {/* Right Column - Security Highlights */}
+                        {/* RIGHT: Security Info — NO fake scores */}
                         <div className="space-y-4">
-                            {/* Main Security Card */}
                             <div className="bg-[#111118] rounded-2xl p-6 border border-cyan-500/30">
                                 <div className="flex items-center gap-3 mb-4">
                                     <div className="w-10 h-10 rounded-xl bg-cyan-500/20 flex items-center justify-center">
                                         <FaShieldAlt className="text-cyan-400 text-xl" />
                                     </div>
                                     <div>
-                                        <h3 className="text-lg font-bold text-white">Security Features</h3>
-                                        <p className="text-xs text-cyan-400">Enterprise-Grade Protection</p>
+                                        <h3 className="text-lg font-bold text-white">
+                                            Security Features
+                                        </h3>
+                                        <p className="text-xs text-cyan-400">
+                                            Implemented Controls
+                                        </p>
                                     </div>
                                 </div>
 
                                 <div className="space-y-3">
-                                    {/* Feature 1 */}
                                     <div className="bg-cyan-500/5 rounded-xl p-4 border border-cyan-500/20">
                                         <div className="flex items-start gap-3">
                                             <FiDatabase className="text-cyan-400 w-5 h-5 mt-0.5 shrink-0" />
                                             <div>
-                                                <h4 className="text-cyan-300 font-medium text-sm">✅ Bcrypt Password Hashing</h4>
+                                                <h4 className="text-cyan-300 font-medium text-sm">
+                                                    ✅ Bcrypt Password Hashing
+                                                </h4>
                                                 <p className="text-gray-400 text-xs mt-1">
-                                                    Passwords are securely hashed using bcrypt with salt rounds,
-                                                    making them resistant to brute-force and rainbow table attacks.
+                                                    Passwords are hashed using
+                                                    bcrypt (cost 12) with automatic
+                                                    unique-salt generation.
                                                 </p>
                                             </div>
                                         </div>
                                     </div>
 
-                                    {/* Feature 2 */}
                                     <div className="bg-cyan-500/5 rounded-xl p-4 border border-cyan-500/20">
                                         <div className="flex items-start gap-3">
                                             <FiLock className="text-cyan-400 w-5 h-5 mt-0.5 shrink-0" />
                                             <div>
-                                                <h4 className="text-cyan-300 font-medium text-sm">✅ Protected Credential Storage</h4>
+                                                <h4 className="text-cyan-300 font-medium text-sm">
+                                                    ✅ Server-Side Validation
+                                                </h4>
                                                 <p className="text-gray-400 text-xs mt-1">
-                                                    All credentials are stored securely with proper encryption
-                                                    and access controls to prevent unauthorized access.
+                                                    Email format, username length,
+                                                    password policy, and required
+                                                    fields are validated on the
+                                                    server.
                                                 </p>
                                             </div>
                                         </div>
                                     </div>
 
-                                    {/* Feature 3 */}
                                     <div className="bg-cyan-500/5 rounded-xl p-4 border border-cyan-500/20">
                                         <div className="flex items-start gap-3">
                                             <FiUserCheck className="text-cyan-400 w-5 h-5 mt-0.5 shrink-0" />
                                             <div>
-                                                <h4 className="text-cyan-300 font-medium text-sm">✅ Improved User Model</h4>
+                                                <h4 className="text-cyan-300 font-medium text-sm">
+                                                    ✅ Protected Credential Storage
+                                                </h4>
                                                 <p className="text-gray-400 text-xs mt-1">
-                                                    Enhanced user schema with proper validation, role-based access control,
-                                                    and secure data handling practices.
+                                                    Plaintext passwords are never
+                                                    stored. Reversible encryption
+                                                    is not used.
                                                 </p>
                                             </div>
                                         </div>
                                     </div>
 
-                                    {/* Feature 4 */}
                                     <div className="bg-cyan-500/5 rounded-xl p-4 border border-cyan-500/20">
                                         <div className="flex items-start gap-3">
                                             <FiTrendingUp className="text-cyan-400 w-5 h-5 mt-0.5 shrink-0" />
                                             <div>
-                                                <h4 className="text-cyan-300 font-medium text-sm">✅ Secure Authentication Flow</h4>
+                                                <h4 className="text-cyan-300 font-medium text-sm">
+                                                    ✅ Registration Rate Limiting
+                                                </h4>
                                                 <p className="text-gray-400 text-xs mt-1">
-                                                    Protected authentication flow with input validation,
-                                                    bcrypt password hashing, and secure credential handling.
+                                                    Maximum 5 registration requests
+                                                    per 15 minutes per IP.
                                                 </p>
                                             </div>
                                         </div>
@@ -338,59 +358,64 @@ const SecureRegister = () => {
                                 </div>
                             </div>
 
-                            {/* Security Score Card */}
-                            <div className="bg-[#111118] rounded-2xl p-6 border border-cyan-500/30">
+                            {/* ✅ Replaced fake score with verification status */}
+                            <div className="bg-[#111118] rounded-2xl p-6 border border-amber-500/30">
                                 <div className="flex items-center gap-3 mb-4">
-                                    <div className="w-10 h-10 rounded-xl bg-cyan-500/20 flex items-center justify-center">
-                                        <FiTrendingUp className="text-cyan-400 text-xl" />
+                                    <div className="w-10 h-10 rounded-xl bg-amber-500/20 flex items-center justify-center">
+                                        <FiTrendingUp className="text-amber-400 text-xl" />
                                     </div>
                                     <div>
-                                        <h3 className="text-lg font-bold text-white">Security Score</h3>
-                                        <p className="text-xs text-cyan-400">Protection Level Assessment</p>
+                                        <h3 className="text-lg font-bold text-white">
+                                            Verification Status
+                                        </h3>
+                                        <p className="text-xs text-amber-400">
+                                            Runtime Testing Stage
+                                        </p>
                                     </div>
                                 </div>
 
                                 <div className="space-y-3">
-                                    <div className="flex items-center justify-between">
-                                        <span className="text-gray-400 text-sm">Security Score</span>
-                                        <span className="text-cyan-400 font-bold">95/100</span>
+                                    <div className="bg-amber-500/5 rounded-xl p-4 border border-amber-500/20">
+                                        <p className="text-gray-400 text-sm leading-relaxed">
+                                            These security controls are{" "}
+                                            <span className="text-amber-400 font-semibold">
+                                                implemented in the codebase
+                                            </span>
+                                            . Formal runtime verification and
+                                            comparative effectiveness
+                                            evaluation against the baseline
+                                            configuration are{" "}
+                                            <span className="text-amber-400 font-semibold">
+                                                pending
+                                            </span>
+                                            .
+                                        </p>
                                     </div>
-                                    <div className="w-full bg-gray-800 rounded-full h-2.5">
-                                        <div className="bg-gradient-to-r from-cyan-500 to-green-500 h-2.5 rounded-full" style={{ width: '95%' }}></div>
-                                    </div>
-                                    <div className="flex items-center justify-between">
-                                        <span className="text-gray-400 text-sm">Protection Level</span>
-                                        <span className="text-green-400 font-medium">Maximum</span>
-                                    </div>
-                                    <div className="flex items-center justify-between">
-                                        <span className="text-gray-400 text-sm">Vulnerabilities</span>
-                                        <span className="text-green-500 font-medium">0 Detected</span>
+
+                                    <div className="flex flex-wrap items-center gap-3 text-xs">
+                                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-amber-500/10 text-amber-300 border border-amber-500/20 rounded-full">
+                                            <FiLoader className="w-3 h-3" />
+                                            Runtime Verification Pending
+                                        </span>
+                                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white/5 text-gray-300 border border-white/10 rounded-full">
+                                            Experimental Results Pending
+                                        </span>
                                     </div>
                                 </div>
                             </div>
 
-                            {/* Additional Info Card */}
                             <div className="bg-[#111118] rounded-2xl p-6 border border-gray-700/30">
-                                <h4 className="text-white font-medium mb-3">🛡️ Security Overview</h4>
+                                <h4 className="text-white font-medium mb-3">
+                                    🛡️ Security Overview
+                                </h4>
                                 <p className="text-gray-400 text-sm leading-relaxed">
-                                    This registration system implements <span className="text-cyan-400 font-semibold">industry-standard</span>
-                                    security practices to protect user data. User passwords are securely hashed using bcrypt and stored
-                                    following secure credential management practices.
+                                    This registration system implements
+                                    established security practices: bcrypt
+                                    hashing, server-side validation, and
+                                    generic error handling. Final effectiveness
+                                    will be reported only after controlled
+                                    experimental evaluation (Report §28).
                                 </p>
-                                <div className="mt-3 flex items-center gap-4 text-xs text-gray-500">
-                                    <span className="flex items-center gap-1.5 text-cyan-400">
-                                        <FiCheckCircle className="w-3 h-3" />
-                                        Enterprise Grade
-                                    </span>
-                                    <span className="flex items-center gap-1.5 text-green-400">
-                                        <FiCheckCircle className="w-3 h-3" />
-                                        Best Practices
-                                    </span>
-                                    <span className="flex items-center gap-1.5 text-blue-400">
-                                        <FiShield className="w-3 h-3" />
-                                        Security Controls Enabled
-                                    </span>
-                                </div>
                             </div>
                         </div>
                     </div>

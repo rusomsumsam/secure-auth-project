@@ -10,7 +10,8 @@ import SecureRegister from "../pages/Secure/SecureRegister";
 import SecureLogin from "../pages/Secure/SecureLogin";
 import SecureProfile from "../pages/Secure/SecureProfile";
 import SecureDashboard from "../pages/Secure/SecureDashboard";
-
+import SecureForgotPassword from "../pages/Secure/SecureForgotPassword";
+import SecureResetPassword from "../pages/Secure/SecureResetPassword";
 
 const AppRoutes = () => {
     return (
@@ -33,6 +34,15 @@ const AppRoutes = () => {
             <Route
                 path="/secure/dashboard"
                 element={<SecureDashboard />}
+            />
+            {/* ✅ NEW: Password Reset Routes */}
+            <Route
+                path="/secure/forgot-password"
+                element={<SecureForgotPassword />}
+            />
+            <Route
+                path="/secure/reset-password/:token"
+                element={<SecureResetPassword />}
             />
 
             {/* Comparison */}
